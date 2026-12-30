@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voronoi &amp; Cellular Dynamics | Liberty on Liberty</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="studio-body">
+
+    <!-- Header Navigation -->
+    <header class="app-header">
+        <div class="brand-section">
+            <a href="index.html" class="portal-back-btn" title="Back to Liberty on Liberty Portal">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Liberty on Liberty</span>
+            </a>
+            <div class="header-divider">/</div>
+            <div class="brand-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                    <polyline points="2 17 12 22 22 17"></polyline>
+                    <polyline points="2 12 12 17 22 12"></polyline>
+                </svg>
+            </div>
+            <div>
+                <h1 class="brand-title">Voronoi &amp; Cellular Dynamics</h1>
+                <div class="brand-subtitle">Interactive Generative Geometry Studio &bull; Open Liberty</div>
+            </div>
+        </div>
+
+        <div class="header-status">
+            <span id="server-badge" class="status-badge offline">Checking...</span>
+            <span id="server-info-text" class="server-info">Connecting to Open Liberty...</span>
+        </div>
+    </header>
+
+    <!-- Main Application Container -->
+    <main class="app-main">
+
+        <!-- Interactive Canvas Viewport -->
+        <div class="canvas-container" id="canvas-container">
+            <canvas id="voronoi-canvas"></canvas>
+
+            <div class="canvas-hint">
+                <strong>Tip:</strong> Click canvas to add seed &bull; Drag to move &bull; Right-click to remove
+            </div>
+
+            <!-- On-Canvas HUD Telemetry -->
+            <div class="canvas-hud">
+                <div class="hud-item">
+                    <span class="hud-label">Density</span>
+                    <span class="hud-val" id="stat-points">45 seeds</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">Metric</span>
+                    <span class="hud-val" id="stat-metric">EUCLIDEAN</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">Performance</span>
+                    <span class="hud-val" id="stat-fps">60 fps</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Control Panel -->
+        <aside class="app-sidebar">
+            <div class="sidebar-content">
+
+                <!-- Preset Selection -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
+                        Curated Presets
+                    </div>
+                    <select id="preset-select">
+                        <option value="">-- Choose Preset --</option>
+                    </select>
+                </div>
+
+                <!-- Color Set & Palette Selection -->
+                <div class="control-section" id="color-set-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a7 7 0 0 0-7 7c0 3 2 5 2 7a3 3 0 0 0 6 0c0-2 2-4 2-7a7 7 0 0 0-3-7z"></path></svg>
+                        Color Set &amp; Palette
+                    </div>
+
+                    <!-- Visual Palette Grid -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Select Color Palette</span>
+                            <span class="control-val" id="active-palette-name">Carbon</span>
+                        </div>
+                        <div class="palette-swatch-list" id="palette-swatch-list">
+                            <!-- Populated dynamically via JS with visual swatch strips -->
+                        </div>
+                    </div>
+
+                    <!-- Custom Palette Picker Row (visible when Custom is selected) -->
+                    <div class="control-group" id="custom-palette-group" style="display: none;">
+                        <div class="control-header">
+                            <span>Custom Color Set (5 Colors)</span>
+                            <button id="btn-random-custom-colors" class="btn btn-secondary btn-sm" type="button">Randomize</button>
+                        </div>
+                        <div class="custom-colors-row">
+                            <input type="color" class="custom-color-picker" id="custom-color-1" value="#0f62fe" title="Color 1">
+                            <input type="color" class="custom-color-picker" id="custom-color-2" value="#8a3ffc" title="Color 2">
+                            <input type="color" class="custom-color-picker" id="custom-color-3" value="#ee538b" title="Color 3">
+                            <input type="color" class="custom-color-picker" id="custom-color-4" value="#009d9a" title="Color 4">
+                            <input type="color" class="custom-color-picker" id="custom-color-5" value="#f1c40f" title="Color 5">
+                        </div>
+                    </div>
+
+                    <!-- Color Distribution Mode -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Color Distribution</span>
+                        </div>
+                        <select id="color-dist-select">
+                            <option value="cycle">Sequential Index Cycle</option>
+                            <option value="x-gradient">Horizontal (X-Axis Gradient)</option>
+                            <option value="y-gradient">Vertical (Y-Axis Gradient)</option>
+                            <option value="radial">Radial Center-Outward</option>
+                            <option value="random">Random Seed Assignment</option>
+                        </select>
+                    </div>
+
+                    <!-- Quick Color Actions -->
+                    <div class="btn-grid">
+                        <button id="btn-white-mode" class="btn btn-secondary btn-sm" type="button" title="Set all cells to pure white">
+                            Pure White Fill
+                        </button>
+                        <button id="btn-shuffle-palette" class="btn btn-secondary btn-sm" type="button">
+                            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M0 3.5A.5.5 0 0 1 .5 3H1c2.202 0 3.827 1.24 4.874 2.418.49.552.865 1.102 1.126 1.532.26-.43.636-.98 1.126-1.532C9.173 4.24 10.798 3 13 3v1c-1.798 0-3.173 1.01-4.126 2.082A9.624 9.624 0 0 0 7.556 8a9.624 9.624 0 0 0 1.318 1.918C9.827 10.99 11.202 12 13 12v1c-2.202 0-3.827-1.24-4.874-2.418A10.595 10.595 0 0 1 7 9.05c-.26.43-.636.98-1.126 1.532C4.827 11.76 3.202 13 1 13H.5a.5.5 0 0 1 0-1H1c1.798 0 3.173-1.01 4.126-2.082A9.624 9.624 0 0 0 6.444 8a9.624 9.624 0 0 0-1.318-1.918C4.173 5.01 2.798 4 1 4H.5a.5.5 0 0 1-.5-.5z"/></svg>
+                            Shuffle
+                        </button>
+                    </div>
+
+                    <!-- Line / Border Color Customization -->
+                    <div class="control-group" style="margin-top: 4px;">
+                        <div class="control-header">
+                            <span>Line / Border Color</span>
+                            <span class="control-val" id="border-color-hex">#000000</span>
+                        </div>
+                        <div class="color-picker-row">
+                            <div class="quick-line-colors">
+                                <button type="button" class="btn-color-dot" data-color="#000000" style="background:#000000;" title="Black"></button>
+                                <button type="button" class="btn-color-dot" data-color="#343d48" style="background:#343d48;" title="Charcoal"></button>
+                                <button type="button" class="btn-color-dot" data-color="#0f62fe" style="background:#0f62fe;" title="IBM Blue"></button>
+                                <button type="button" class="btn-color-dot" data-color="#00f0ff" style="background:#00f0ff;" title="Neon Cyan"></button>
+                                <button type="button" class="btn-color-dot" data-color="#ee538b" style="background:#ee538b;" title="Magenta"></button>
+                                <button type="button" class="btn-color-dot" data-color="#ffffff" style="background:#ffffff;" title="White"></button>
+                            </div>
+                            <input type="color" id="border-color-quick" value="#000000" title="Custom Line Color">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Core Geometry Parameters -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                        Geometry &amp; Distance
+                    </div>
+
+                    <!-- Point Count -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Seed Points Count</span>
+                            <span class="control-val" id="point-count-val">45</span>
+                        </div>
+                        <input type="range" id="point-count" min="3" max="200" value="45" step="1">
+                    </div>
+
+                    <!-- Distance Metric -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Distance Metric</span>
+                        </div>
+                        <select id="metric-select">
+                            <option value="euclidean">Euclidean (L₂ - Standard Radial)</option>
+                            <option value="manhattan">Manhattan (L₁ - Taxicab Grid)</option>
+                            <option value="chebyshev">Chebyshev (L∞ - Chessboard Square)</option>
+                            <option value="minkowski">Minkowski (Generalized Lₚ)</option>
+                            <option value="canberra">Canberra (Fractional Metric)</option>
+                        </select>
+                    </div>
+
+                    <!-- Minkowski P Value -->
+                    <div class="control-group" id="minkowski-group" style="display: none;">
+                        <div class="control-header">
+                            <span>Minkowski Power (p)</span>
+                            <span class="control-val" id="minkowski-val">3.0</span>
+                        </div>
+                        <input type="range" id="minkowski-p" min="0.3" max="6.0" value="3.0" step="0.1">
+                    </div>
+                </div>
+
+                <!-- Visual Styling & Shading -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+                        Visuals &amp; Shading
+                    </div>
+
+                    <!-- Render Mode -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Render Mode</span>
+                        </div>
+                        <select id="render-mode-select">
+                            <option value="polygon">Flat Vector Polygons</option>
+                            <option value="shaded">3D Crystal &amp; Radial Bevel</option>
+                            <option value="worley">Worley Cellular Noise (F₂ - F₁)</option>
+                            <option value="contours">Distance Iso-Contours</option>
+                        </select>
+                    </div>
+
+                    <!-- Border Thickness -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Border Thickness</span>
+                            <span class="control-val" id="border-thickness-val">1.5px</span>
+                        </div>
+                        <input type="range" id="border-thickness" min="0" max="10" value="1.5" step="0.5">
+                    </div>
+
+                    <!-- Border Color -->
+                    <div class="color-picker-row">
+                        <span class="control-header">Border Color</span>
+                        <input type="color" id="border-color" value="#000000">
+                    </div>
+
+                    <!-- Cell Inset -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Cell Inset / Gaps</span>
+                            <span class="control-val" id="cell-inset-val">0</span>
+                        </div>
+                        <input type="range" id="cell-inset" min="0" max="3" value="0" step="0.2">
+                    </div>
+                </div>
+
+                <!-- Overlays & Annotations -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        Overlays &amp; Dual Mesh
+                    </div>
+
+                    <label class="toggle-row">
+                        <span>Show Seed Points</span>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="show-points" checked>
+                            <span class="slider"></span>
+                        </div>
+                    </label>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Seed Point Size</span>
+                            <span class="control-val" id="point-size-val">4.5px</span>
+                        </div>
+                        <input type="range" id="point-size" min="2" max="12" value="4.5" step="0.5">
+                    </div>
+
+                    <label class="toggle-row">
+                        <span>Delaunay Dual Mesh Overlay</span>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="show-delaunay">
+                            <span class="slider"></span>
+                        </div>
+                    </label>
+
+                    <label class="toggle-row">
+                        <span>Show Centroid Centers</span>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="show-centroids">
+                            <span class="slider"></span>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Animation & Dynamics -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        Animation &amp; Physics
+                    </div>
+
+                    <label class="toggle-row">
+                        <span>Particle Animation</span>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="animate-toggle" checked>
+                            <span class="slider"></span>
+                        </div>
+                    </label>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Animation Speed</span>
+                            <span class="control-val" id="anim-speed-val">0.8x</span>
+                        </div>
+                        <input type="range" id="anim-speed" min="0.1" max="3.0" value="0.8" step="0.1">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Motion Pattern</span>
+                        </div>
+                        <select id="motion-select">
+                            <option value="bounce">Velocity Particle Bouncing</option>
+                            <option value="orbit">Harmonic Orbital Vortex</option>
+                            <option value="flow">Nonlinear Flow Field</option>
+                            <option value="brownian">Brownian Thermal Drift</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Mouse Cursor Field</span>
+                        </div>
+                        <select id="mouse-mode-select">
+                            <option value="drag">Drag &amp; Click Edit</option>
+                            <option value="attract">Gravity Attraction Pull</option>
+                            <option value="repel">Magnetic Repulsion Push</option>
+                            <option value="none">Passive (No Cursor Force)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Operations & Relaxation -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                        Transform &amp; Actions
+                    </div>
+
+                    <div class="btn-grid">
+                        <button id="btn-play-pause" class="btn btn-primary" type="button">
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M5.5 3.5A1.5 1.5 0 0 1 7 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5zm5 0A1.5 1.5 0 0 1 12 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5z"/></svg>
+                            Pause
+                        </button>
+                        <button id="btn-randomize" class="btn btn-secondary" type="button">
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M0 3.5A.5.5 0 0 1 .5 3H1c2.202 0 3.827 1.24 4.874 2.418.49.552.865 1.102 1.126 1.532.26-.43.636-.98 1.126-1.532C9.173 4.24 10.798 3 13 3v1c-1.798 0-3.173 1.01-4.126 2.082A9.624 9.624 0 0 0 7.556 8a9.624 9.624 0 0 0 1.318 1.918C9.827 10.99 11.202 12 13 12v1c-2.202 0-3.827-1.24-4.874-2.418A10.595 10.595 0 0 1 7 9.05c-.26.43-.636.98-1.126 1.532C4.827 11.76 3.202 13 1 13H.5a.5.5 0 0 1 0-1H1c1.798 0 3.173-1.01 4.126-2.082A9.624 9.624 0 0 0 6.444 8a9.624 9.624 0 0 0-1.318-1.918C4.173 5.01 2.798 4 1 4H.5a.5.5 0 0 1-.5-.5z"/></svg>
+                            Randomize
+                        </button>
+                    </div>
+
+                    <button id="btn-relax" class="btn btn-accent btn-full" type="button">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/></svg>
+                        Relax (Lloyd's Algorithm)
+                    </button>
+
+                    <button id="btn-auto-relax" class="btn btn-secondary btn-full" type="button">
+                        Auto-Relax (Continuous)
+                    </button>
+                </div>
+
+                <!-- Export & Sharing -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Export &amp; Downloads
+                    </div>
+
+                    <div class="btn-grid">
+                        <button id="btn-export-png" class="btn btn-secondary" type="button">
+                            PNG Image
+                        </button>
+                        <button id="btn-export-svg" class="btn btn-secondary" type="button">
+                            Vector SVG
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="sidebar-footer">
+                Built with Jakarta EE 10 on Open Liberty
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- Scripts -->
+    <script src="js/voronoi-math.js"></script>
+    <script src="js/voronoi-renderer.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

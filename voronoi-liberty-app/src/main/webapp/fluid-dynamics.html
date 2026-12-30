@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fluid Dynamics &amp; Navier-Stokes | Liberty on Liberty</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="studio-body">
+
+    <!-- Header Navigation -->
+    <header class="app-header">
+        <div class="brand-section">
+            <a href="index.html" class="portal-back-btn" title="Back to Liberty on Liberty Portal">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Liberty on Liberty</span>
+            </a>
+            <div class="header-divider">/</div>
+            <div class="brand-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 16c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"></path>
+                    <path d="M2 12c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"></path>
+                    <path d="M2 8c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="brand-title">Fluid Dynamics &amp; Navier-Stokes</h1>
+                <div class="brand-subtitle">Eulerian Incompressible Flow &amp; Dye Advection &bull; Open Liberty</div>
+            </div>
+        </div>
+
+        <div class="header-status">
+            <span id="server-badge" class="status-badge offline">Checking...</span>
+            <span id="server-info-text" class="server-info">Connecting to Open Liberty...</span>
+        </div>
+    </header>
+
+    <!-- Main Studio Viewport & Sidebar -->
+    <main class="app-main">
+
+        <!-- Canvas Simulation Viewport -->
+        <div class="canvas-container" id="canvas-container">
+            <canvas id="fluid-canvas"></canvas>
+
+            <div class="canvas-hint">
+                <strong>Fluid Injector:</strong> Click and drag to inject momentum and colored dye swirls &bull; Switch tool to paint solid obstacles
+            </div>
+
+            <!-- On-Canvas HUD Telemetry -->
+            <div class="canvas-hud">
+                <div class="hud-item">
+                    <span class="hud-label">Eulerian Grid</span>
+                    <span class="hud-val">128 &times; 128 (16.3k cells)</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">Solver Pipeline</span>
+                    <span class="hud-val">Navier-Stokes (Poisson Jacobi)</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">Vorticity Confinement</span>
+                    <span class="hud-val">Enabled (&epsilon; = 25)</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">Framerate</span>
+                    <span class="hud-val" id="stat-fps">60 fps</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Control Panel -->
+        <aside class="app-sidebar">
+            <div class="sidebar-content">
+
+                <!-- Preset Selection -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
+                        Curated Presets (Open Liberty REST)
+                    </div>
+                    <select id="preset-select">
+                        <option value="">-- Choose Fluid Simulation Preset --</option>
+                    </select>
+                </div>
+
+                <!-- Fluid Physical Mechanics -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                        Fluid Mechanics &amp; Vorticity
+                    </div>
+
+                    <!-- Vorticity Confinement -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Vorticity Confinement (&epsilon;)</span>
+                            <span class="control-val" id="val-vorticity">25.0</span>
+                        </div>
+                        <input type="range" id="param-vorticity" min="0.0" max="60.0" value="25.0" step="1.0">
+                    </div>
+
+                    <!-- Kinematic Viscosity -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Kinematic Viscosity (&nu;)</span>
+                            <span class="control-val" id="val-viscosity">0.00010</span>
+                        </div>
+                        <input type="range" id="param-viscosity" min="0.00000" max="0.00100" value="0.00010" step="0.00002">
+                    </div>
+
+                    <!-- Dye Dissipation -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Dye Retention / Persistence</span>
+                            <span class="control-val" id="val-dye-dissip">0.992</span>
+                        </div>
+                        <input type="range" id="param-dye-dissip" min="0.950" max="0.999" value="0.992" step="0.001">
+                    </div>
+
+                    <!-- Pressure Iterations -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Poisson Pressure Iterations</span>
+                            <span class="control-val" id="val-press-iter">25</span>
+                        </div>
+                        <input type="range" id="param-press-iter" min="10" max="50" value="25" step="1">
+                    </div>
+                </div>
+
+                <!-- Visualization & Rendering Mode -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a7 7 0 0 0-7 7c0 3 2 5 2 7a3 3 0 0 0 6 0c0-2 2-4 2-7a7 7 0 0 0-3-7z"></path></svg>
+                        Display Mode &amp; Palettes
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Render Field Mode</span>
+                        </div>
+                        <select id="render-mode-select">
+                            <option value="dye">RGB Passive Scalar Dye Concentration</option>
+                            <option value="velocity">Velocity Magnitude Heatmap (|u|)</option>
+                            <option value="vorticity">Bipolar Vorticity / Curl Heatmap (&omega; = &nabla; &times; u)</option>
+                            <option value="vectors">Velocity Vector Grid Streamlines</option>
+                            <option value="white">Pure White &amp; Charcoal Sumi-e Ink</option>
+                        </select>
+                    </div>
+
+                    <button id="btn-white-mode" class="btn btn-secondary btn-sm btn-full" type="button" style="margin-top: 4px;">
+                        Pure White Architecture Mode
+                    </button>
+                </div>
+
+                <!-- Solid Obstacles & Boundary Conditions -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
+                        Obstacles &amp; Inflow Jets
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Pre-Built Obstacle Geometry</span>
+                        </div>
+                        <select id="obstacle-select">
+                            <option value="cylinder">Cylindrical Obstacle (K&aacute;rm&aacute;n Vortex)</option>
+                            <option value="pillars">Twin Vertical Pillars</option>
+                            <option value="airfoil">Aerodynamic Airfoil Profile</option>
+                            <option value="none">Open Free Field (No Obstacle)</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Mouse Drag Tool</span>
+                        </div>
+                        <select id="interaction-mode-select">
+                            <option value="inject">Dye &amp; Momentum Force Injector</option>
+                            <option value="obstacle">Solid Obstacle Wall Painter</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px;">
+                            <input type="checkbox" id="autojet-enable" checked>
+                            <span>Continuous Wind Tunnel Inflow</span>
+                        </label>
+                    </div>
+
+                    <button id="btn-clear-fluid" class="btn btn-secondary btn-sm btn-full" type="button" style="margin-top: 6px;">
+                        Clear Fluid Field
+                    </button>
+                </div>
+
+                <!-- Transport & Export Controls -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Transport &amp; Export
+                    </div>
+
+                    <div class="btn-grid">
+                        <button id="btn-play-pause" class="btn btn-primary" type="button">
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M5.5 3.5A1.5 1.5 0 0 1 7 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5zm5 0A1.5 1.5 0 0 1 12 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5z"/></svg>
+                            Pause
+                        </button>
+                        <button id="btn-export-png" class="btn btn-secondary" type="button">
+                            Export PNG
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="sidebar-footer">
+                Built with Jakarta EE 10 on Open Liberty
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- Scripts -->
+    <script src="js/fluid-engine.js"></script>
+    <script src="js/fluid-app.js"></script>
+</body>
+</html>

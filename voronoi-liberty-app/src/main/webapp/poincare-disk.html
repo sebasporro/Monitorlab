@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hyperbolic Poincaré Disk | Liberty on Liberty</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="studio-body">
+
+    <!-- Header Navigation -->
+    <header class="app-header">
+        <div class="brand-section">
+            <a href="index.html" class="portal-back-btn" title="Back to Liberty on Liberty Portal">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Liberty on Liberty</span>
+            </a>
+            <div class="header-divider">/</div>
+            <div class="brand-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M12 2a10 10 0 0 0 0 20"></path>
+                    <path d="M2 12a10 10 0 0 0 20 0"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="brand-title">Hyperbolic Poincaré Disk</h1>
+                <div class="brand-subtitle">Conformal Non-Euclidean {p,q} Schläfli Tessellations &bull; Open Liberty</div>
+            </div>
+        </div>
+
+        <div class="header-status">
+            <span id="server-badge" class="status-badge offline">Checking...</span>
+            <span id="server-info-text" class="server-info">Connecting to Open Liberty...</span>
+        </div>
+    </header>
+
+    <!-- Main Studio Viewport & Sidebar -->
+    <main class="app-main">
+
+        <!-- Canvas Simulation Viewport -->
+        <div class="canvas-container" id="canvas-container">
+            <canvas id="poincare-canvas"></canvas>
+
+            <div class="canvas-hint">
+                <strong>Hyperbolic Panning:</strong> Click and drag on canvas to translate through hyperbolic space via Möbius transformations
+            </div>
+
+            <!-- On-Canvas HUD Telemetry -->
+            <div class="canvas-hud">
+                <div class="hud-item">
+                    <span class="hud-label">Tessellation</span>
+                    <span class="hud-val" id="stat-poly-count">Tiles loading...</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">Curvature</span>
+                    <span class="hud-val" id="stat-curvature">H² (k = -1)</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">Metric</span>
+                    <span class="hud-val">Poincaré 𝔻</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">Performance</span>
+                    <span class="hud-val" id="stat-fps">60 fps</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Control Panel -->
+        <aside class="app-sidebar">
+            <div class="sidebar-content">
+
+                <!-- Preset Selection -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
+                        Curated Presets
+                    </div>
+                    <select id="preset-select">
+                        <option value="">-- Choose Non-Euclidean Preset --</option>
+                    </select>
+                </div>
+
+                <!-- Schläfli Symbol {p, q} Parameters -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                        Schläfli Parameters {p, q}
+                    </div>
+
+                    <!-- p value (polygon sides) -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Polygon Sides (p)</span>
+                            <span class="control-val" id="p-val">6</span>
+                        </div>
+                        <input type="range" id="p-sides" min="3" max="10" value="6" step="1">
+                    </div>
+
+                    <!-- q value (vertex meeting count) -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Vertex Degree (q)</span>
+                            <span class="control-val" id="q-val">4</span>
+                        </div>
+                        <input type="range" id="q-vertices" min="3" max="10" value="4" step="1">
+                    </div>
+
+                    <!-- Recursion Depth -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Recursion Layer Depth</span>
+                            <span class="control-val" id="depth-val">4</span>
+                        </div>
+                        <input type="range" id="max-depth" min="1" max="6" value="4" step="1">
+                    </div>
+
+                    <div id="hyperbolic-warning" class="notice-warning" style="display: none;">
+                        Non-hyperbolic combination. Required: (p-2)(q-2) &gt; 4.
+                    </div>
+                </div>
+
+                <!-- Color Palette & Visualization -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a7 7 0 0 0-7 7c0 3 2 5 2 7a3 3 0 0 0 6 0c0-2 2-4 2-7a7 7 0 0 0-3-7z"></path></svg>
+                        Shading &amp; Color Studio
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Render Style</span>
+                        </div>
+                        <select id="render-mode-select">
+                            <option value="filled">Filled Polygons</option>
+                            <option value="wireframe">Geodesic Dual Wireframe</option>
+                        </select>
+                    </div>
+
+                    <!-- Visual Palette Grid -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Color Palette</span>
+                            <span class="control-val" id="active-palette-name">Escher Classic</span>
+                        </div>
+                        <div class="palette-swatch-list" id="palette-swatch-list">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Custom Palette Picker Row -->
+                    <div class="control-group" id="custom-palette-group" style="display: none;">
+                        <div class="control-header">
+                            <span>Custom Palette (5 Colors)</span>
+                            <button id="btn-random-custom-colors" class="btn btn-secondary btn-sm" type="button">Randomize</button>
+                        </div>
+                        <div class="custom-colors-row">
+                            <input type="color" class="custom-color-picker" id="custom-color-1" value="#0f62fe" title="Color 1">
+                            <input type="color" class="custom-color-picker" id="custom-color-2" value="#8a3ffc" title="Color 2">
+                            <input type="color" class="custom-color-picker" id="custom-color-3" value="#ee538b" title="Color 3">
+                            <input type="color" class="custom-color-picker" id="custom-color-4" value="#009d9a" title="Color 4">
+                            <input type="color" class="custom-color-picker" id="custom-color-5" value="#f1c40f" title="Color 5">
+                        </div>
+                    </div>
+
+                    <button id="btn-white-mode" class="btn btn-secondary btn-sm btn-full" type="button" style="margin-top: 4px;">
+                        Pure White Architecture Mode
+                    </button>
+
+                    <!-- Line / Border Controls -->
+                    <div class="control-group" style="margin-top: 8px;">
+                        <div class="control-header">
+                            <span>Geodesic Line Thickness</span>
+                            <span class="control-val" id="border-thickness-val">1.5px</span>
+                        </div>
+                        <input type="range" id="border-thickness" min="0.5" max="5.0" value="1.5" step="0.5">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Geodesic Line Color</span>
+                        </div>
+                        <div class="color-picker-row">
+                            <div class="quick-line-colors">
+                                <button type="button" class="btn-color-dot" data-color="#000000" style="background:#000000;" title="Black"></button>
+                                <button type="button" class="btn-color-dot" data-color="#343d48" style="background:#343d48;" title="Charcoal"></button>
+                                <button type="button" class="btn-color-dot" data-color="#0f62fe" style="background:#0f62fe;" title="IBM Blue"></button>
+                                <button type="button" class="btn-color-dot" data-color="#00f0ff" style="background:#00f0ff;" title="Neon Cyan"></button>
+                                <button type="button" class="btn-color-dot" data-color="#ee538b" style="background:#ee538b;" title="Magenta"></button>
+                                <button type="button" class="btn-color-dot" data-color="#ffffff" style="background:#ffffff;" title="White"></button>
+                            </div>
+                            <input type="color" id="border-color" value="#000000" title="Custom Line Color">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Overlays & Non-Euclidean Metrics -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        Overlays &amp; Metrics
+                    </div>
+
+                    <label class="toggle-row">
+                        <span>Show Disk Boundary (∂𝔻)</span>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="show-boundary" checked>
+                            <span class="slider"></span>
+                        </div>
+                    </label>
+
+                    <label class="toggle-row">
+                        <span>Show Vertices (Nodes)</span>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="show-vertices">
+                            <span class="slider"></span>
+                        </div>
+                    </label>
+
+                    <label class="toggle-row">
+                        <span>Show Dual Tile Centers</span>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="show-dual">
+                            <span class="slider"></span>
+                        </div>
+                    </label>
+
+                    <label class="toggle-row">
+                        <span>Hyperbolic Distance Rings</span>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="show-rings">
+                            <span class="slider"></span>
+                        </div>
+                    </label>
+
+                    <label class="toggle-row">
+                        <span>Continuous Auto-Rotation</span>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="auto-rotate" checked>
+                            <span class="slider"></span>
+                        </div>
+                    </label>
+
+                    <button id="btn-reset-view" class="btn btn-secondary btn-sm btn-full" type="button" style="margin-top: 6px;">
+                        Reset Center / Origin
+                    </button>
+                </div>
+
+                <!-- Export & Downloads -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Export &amp; Downloads
+                    </div>
+
+                    <div class="btn-grid">
+                        <button id="btn-export-png" class="btn btn-secondary" type="button">
+                            PNG Image
+                        </button>
+                        <button id="btn-export-svg" class="btn btn-secondary" type="button">
+                            Vector SVG
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="sidebar-footer">
+                Built with Jakarta EE 10 on Open Liberty
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- Scripts -->
+    <script src="js/poincare-math.js"></script>
+    <script src="js/poincare-app.js"></script>
+</body>
+</html>

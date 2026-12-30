@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en" data-carbon-theme="white">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitoring Liberty</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+  <style>
+    /* IBM Carbon (white theme) - flat, square-cornered, neutral borders; same tokens as the Liberty Monitor UI. */
+    :root {
+      --cds-background: #ffffff;
+      --cds-layer-01: #f4f4f4;
+      --cds-layer-hover-01: #e8e8e8;
+      --cds-border-subtle: #e0e0e0;
+      --cds-border-strong: #8d8d8d;
+      --cds-text-primary: #161616;
+      --cds-text-secondary: #525252;
+      --cds-text-disabled: #8d8d8d;
+      --cds-text-on-color: #ffffff;
+      --cds-link-primary: #0f62fe;
+      --cds-focus: #0f62fe;
+      --cds-button-primary: #0f62fe;
+      --cds-button-primary-hover: #0050e6;
+      --cds-button-secondary: #393939;
+      --cds-button-secondary-hover: #474747;
+      --cds-button-disabled: #c6c6c6;
+      --cds-support-success: #198038;
+      --cds-support-error: #da1e28;
+      --cds-support-info: #0043ce;
+      --cds-spacing-02: 0.25rem;
+      --cds-spacing-03: 0.5rem;
+      --cds-spacing-04: 0.75rem;
+      --cds-spacing-05: 1rem;
+      --cds-spacing-06: 1.5rem;
+      --cds-spacing-07: 2rem;
+      --cds-spacing-09: 3rem;
+      --marker: 2rem;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0; }
+
+    body {
+      font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--cds-background);
+      color: var(--cds-text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page { max-width: 1400px; margin: 0 auto; padding: var(--cds-spacing-07) var(--cds-spacing-06) var(--cds-spacing-09); }
+
+    .heading-05 { font-size: 2rem; font-weight: 400; line-height: 1.25; }
+    .body-02 { font-size: 1rem; line-height: 1.5; }
+    .body-01 { font-size: 0.875rem; line-height: 1.42857; letter-spacing: 0.16px; }
+    .label { font-size: 0.75rem; line-height: 1.33333; letter-spacing: 0.32px; }
+    .code { font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; letter-spacing: 0.32px; }
+
+    .header { padding-bottom: var(--cds-spacing-06); border-bottom: 1px solid var(--cds-border-subtle); margin-bottom: var(--cds-spacing-07); }
+    .header p { color: var(--cds-text-secondary); margin-top: var(--cds-spacing-02); max-width: 60rem; }
+
+    /* Inline notification (helper not running) */
+    .notice { display: none; background: var(--cds-layer-01); border-left: 3px solid var(--cds-support-info); padding: var(--cds-spacing-04) var(--cds-spacing-05); margin-bottom: var(--cds-spacing-06); }
+    .notice.is-visible { display: block; }
+    .notice strong { font-weight: 600; }
+
+    /* Timeline: horizontal sequence, scrolls sideways on narrow screens */
+    .timeline-wrap { overflow-x: auto; padding-bottom: var(--cds-spacing-03); }
+    /* Shared rows (marker / title / description / actions) so every button starts at the same height */
+    .timeline { list-style: none; display: grid; grid-template-columns: repeat(7, minmax(11.5rem, 1fr)); grid-template-rows: auto auto auto auto; min-width: 82rem; }
+    .step { position: relative; display: grid; grid-row: span 4; grid-template-rows: subgrid; padding-right: var(--cds-spacing-05); }
+    .step::before { content: ""; position: absolute; left: var(--marker); right: 0; top: calc(var(--marker) / 2 - 1px); height: 2px; background: var(--cds-border-subtle); }
+    .step:last-child::before { display: none; }
+    .step.is-done::before { background: var(--cds-support-success); }
+
+    .marker { position: relative; width: var(--marker); height: var(--marker); border-radius: 50%; border: 2px solid var(--cds-border-strong); background: var(--cds-background); color: var(--cds-text-secondary); display: flex; align-items: center; justify-content: center; font-size: 0.875rem; font-weight: 600; z-index: 1; }
+    .marker svg { display: none; width: 1.25rem; height: 1.25rem; fill: currentColor; }
+    .step.is-running .marker { border-color: var(--cds-button-primary); color: var(--cds-button-primary); }
+    .step.is-done .marker { border-color: var(--cds-support-success); background: var(--cds-support-success); color: var(--cds-text-on-color); }
+    .step.is-done .marker .num { display: none; }
+    .step.is-done .marker svg { display: block; }
+    .step.is-error .marker { border-color: var(--cds-support-error); color: var(--cds-support-error); }
+
+    .content { display: contents; }
+    .title { font-size: 1.25rem; font-weight: 400; line-height: 1.4; padding-top: var(--cds-spacing-05); min-width: 0; }
+    .desc { color: var(--cds-text-secondary); margin-top: var(--cds-spacing-02); min-width: 0; }
+    .actions { padding-top: var(--cds-spacing-04); display: flex; flex-direction: column; align-items: flex-start; gap: var(--cds-spacing-03); }
+
+    /* Buttons */
+    .btn { font: inherit; font-size: 0.875rem; letter-spacing: 0.16px; border: 0; cursor: pointer; width: 100%; height: 2rem; padding: 0 2rem 0 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--cds-text-on-color); background: var(--cds-button-primary); text-align: left; position: relative; }
+    .btn::after { content: "\2192"; position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); }
+    .btn:hover { background: var(--cds-button-primary-hover); }
+    .btn:focus-visible { outline: 2px solid var(--cds-focus); outline-offset: -2px; box-shadow: inset 0 0 0 1px var(--cds-background); }
+    .btn--secondary { background: var(--cds-button-secondary); }
+    .btn--secondary:hover { background: var(--cds-button-secondary-hover); }
+    .btn:disabled { background: var(--cds-button-disabled); color: var(--cds-text-disabled); cursor: not-allowed; }
+
+    /* Status text + loading spinner */
+    .status { display: inline-flex; align-items: center; gap: var(--cds-spacing-03); color: var(--cds-text-secondary); }
+    .status:empty { display: none; }
+    .status.is-ok { color: var(--cds-support-success); }
+    .status.is-err { color: var(--cds-support-error); }
+    .spinner { width: 1rem; height: 1rem; border: 2px solid var(--cds-border-subtle); border-top-color: var(--cds-button-primary); border-radius: 50%; animation: spin 0.9s linear infinite; flex-shrink: 0; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+
+    /* Other apps: tiles at the bottom of the page */
+    .apps { margin-top: var(--cds-spacing-09); padding-top: var(--cds-spacing-06); border-top: 1px solid var(--cds-border-subtle); }
+    .apps h2 { font-size: 1.25rem; font-weight: 400; }
+    .apps > p { color: var(--cds-text-secondary); margin-top: var(--cds-spacing-02); }
+    .tiles { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: var(--cds-spacing-05); margin-top: var(--cds-spacing-06); }
+    .tile { display: flex; flex-direction: column; justify-content: space-between; min-height: 8rem; height: 100%; padding: var(--cds-spacing-05); background: var(--cds-layer-01); color: var(--cds-text-primary); text-decoration: none; position: relative; }
+    .tile:hover { background: var(--cds-layer-hover-01); }
+    .tile:focus-visible { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
+    .tile .code { color: var(--cds-text-secondary); }
+    .tile::after { content: "\2192"; position: absolute; right: var(--cds-spacing-05); bottom: var(--cds-spacing-05); color: var(--cds-link-primary); }
+
+    .footer { margin-top: var(--cds-spacing-09); color: var(--cds-text-secondary); }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <h1 class="heading-05">Monitoring Liberty</h1>
+      <p class="body-02">Demo walkthrough: monitor a set of Liberty servers and their key runtime parameters from a separate Quarkus app (a Liberty app could do the same). A simple database app generates workload on the servers so you can watch live statistics change. Liberty exposes these statistics as JMX MBeans through the JMX REST connector, plus MicroProfile Health. The Quarkus backend polls both.</p>
+    </header>
+
+    <div class="timeline-wrap">
+    <ol class="timeline">
+
+      <li class="step" id="step-1">
+        <div class="marker" aria-hidden="true"><span class="num">1</span><svg viewBox="0 0 32 32"><path d="M13 24L4 15l1.4-1.4L13 21.2 26.6 7.6 28 9z"/></svg></div>
+        <div class="content">
+          <h2 class="title">Start Monitor</h2>
+          <p class="desc body-01">Starts the Quarkus monitor app and confirms once startup is complete.</p>
+          <div class="actions">
+            <button type="button" class="btn" id="btn-monitor">Start monitor</button>
+            <span class="status body-01" id="status-1" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </li>
+
+      <li class="step" id="step-2">
+        <div class="marker" aria-hidden="true"><span class="num">2</span><svg viewBox="0 0 32 32"><path d="M13 24L4 15l1.4-1.4L13 21.2 26.6 7.6 28 9z"/></svg></div>
+        <div class="content">
+          <h2 class="title">Navigate monitor</h2>
+          <p class="desc body-01">Opens the monitor in another tab.</p>
+          <div class="actions">
+            <button type="button" class="btn btn--secondary" id="btn-nav">Open monitor</button>
+            <span class="code" >http://localhost:8080/</span>
+          </div>
+        </div>
+      </li>
+
+      <li class="step" id="step-3">
+        <div class="marker" aria-hidden="true"><span class="num">3</span><svg viewBox="0 0 32 32"><path d="M13 24L4 15l1.4-1.4L13 21.2 26.6 7.6 28 9z"/></svg></div>
+        <div class="content">
+          <h2 class="title">Start Liberty servers</h2>
+          <p class="desc body-01">Starts both Liberty servers (monitor-demo and monitor-demo-2) and confirms once startup is complete. The first start builds the apps and can take a few minutes.</p>
+          <div class="actions">
+            <button type="button" class="btn" id="btn-liberty">Start Liberty</button>
+            <span class="status body-01" id="status-3" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </li>
+
+      <li class="step" id="step-4">
+        <div class="marker" aria-hidden="true"><span class="num">4</span><svg viewBox="0 0 32 32"><path d="M13 24L4 15l1.4-1.4L13 21.2 26.6 7.6 28 9z"/></svg></div>
+        <div class="content">
+          <h2 class="title">Review status in monitor</h2>
+          <p class="desc body-01">Opens the monitor in another tab: both servers should show as healthy.</p>
+          <div class="actions">
+            <button type="button" class="btn btn--secondary" id="btn-review">Open monitor</button>
+            <span class="code">http://localhost:8080/</span>
+          </div>
+        </div>
+      </li>
+
+      <li class="step" id="step-5">
+        <div class="marker" aria-hidden="true"><span class="num">5</span><svg viewBox="0 0 32 32"><path d="M13 24L4 15l1.4-1.4L13 21.2 26.6 7.6 28 9z"/></svg></div>
+        <div class="content">
+          <h2 class="title">Generate load</h2>
+          <p class="desc body-01">Opens the database load generator in another tab.</p>
+          <div class="actions">
+            <button type="button" class="btn btn--secondary" id="btn-load">DB load generator</button>
+            <span class="code">http://localhost:9081/dbload/</span>
+          </div>
+        </div>
+      </li>
+
+      <li class="step" id="step-6">
+        <div class="marker" aria-hidden="true"><span class="num">6</span><svg viewBox="0 0 32 32"><path d="M13 24L4 15l1.4-1.4L13 21.2 26.6 7.6 28 9z"/></svg></div>
+        <div class="content">
+          <h2 class="title">Monitor servers</h2>
+          <p class="desc body-01">Goes back to the monitor tab to watch the signals react.</p>
+          <div class="actions">
+            <button type="button" class="btn btn--secondary" id="btn-watch">Go to monitor tab</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="step" id="step-7">
+        <div class="marker" aria-hidden="true"><span class="num">7</span><svg viewBox="0 0 32 32"><path d="M13 24L4 15l1.4-1.4L13 21.2 26.6 7.6 28 9z"/></svg></div>
+        <div class="content">
+          <h2 class="title">Finish</h2>
+          <p class="desc body-01">Stops the monitor and both Liberty servers (monitor-demo and monitor-demo-2).</p>
+          <div class="actions">
+            <button type="button" class="btn btn--secondary" id="btn-finish">Stop all servers</button>
+            <span class="status body-01" id="status-7" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </li>
+
+    </ol>
+    </div>
+
+    <section class="apps" aria-labelledby="apps-title">
+      <h2 id="apps-title">Other apps</h2>
+      <p class="body-01">More applications deployed on the Liberty servers. Each opens in a new tab.</p>
+      <ul class="tiles body-01">
+        <li><a class="tile" href="http://localhost:9081/" target="_blank" rel="noopener"><span>Voronoi and visual computing portal</span><span class="code">:9081/</span></a></li>
+        <li><a class="tile" href="http://localhost:9081/load/" target="_blank" rel="noopener"><span>CPU and heap load generator, server 1</span><span class="code">:9081/load/</span></a></li>
+        <li><a class="tile" href="http://localhost:9082/load/" target="_blank" rel="noopener"><span>CPU and heap load generator, server 2</span><span class="code">:9082/load/</span></a></li>
+        <li><a class="tile" href="http://localhost:9082/dbload/" target="_blank" rel="noopener"><span>DB load generator, server 2</span><span class="code">:9082/dbload/</span></a></li>
+        <li><a class="tile" href="http://localhost:9081/sample/" target="_blank" rel="noopener"><span>Sample app</span><span class="code">:9081/sample/</span></a></li>
+      </ul>
+    </section>
+
+    <p class="footer label">Runs from disk, no server. Start and Finish need the one-time <span class="code">./landing-page/install-launcher.sh</span>.</p>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      var MONITOR_URL = 'http://localhost:8080/';
+      var DBLOAD_URL = 'http://localhost:9081/dbload/';
+      var MONITOR_TAB = 'liberty-monitor';
+      var monitorWin = null;
+      // After a click: what we are waiting for, and since when.
+      var pending = { monitor: 0, liberty: 0, stop: 0 };
+      var TIMEOUT = { monitor: 300000, liberty: 600000, stop: 90000 };
+      var up = { monitor: false, l1: false, l2: false };
+
+      function $(id) { return document.getElementById(id); }
+
+      function setStep(n, state) {
+        var el = $('step-' + n);
+        el.classList.remove('is-running', 'is-done', 'is-error');
+        if (state) { el.classList.add('is-' + state); }
+      }
+
+      function setStatus(n, kind, text) {
+        var el = $('status-' + n);
+        el.className = 'status body-01' + (kind === 'ok' ? ' is-ok' : kind === 'err' ? ' is-err' : '');
+        el.textContent = '';
+        if (kind === 'busy') {
+          var sp = document.createElement('span');
+          sp.className = 'spinner';
+          el.appendChild(sp);
+        }
+        if (text) { el.appendChild(document.createTextNode(text)); }
+      }
+
+      /* ---- tabs: one named monitor tab, reused ---- */
+      function openMonitor() {
+        if (monitorWin && !monitorWin.closed) { monitorWin.focus(); return; }
+        monitorWin = window.open(MONITOR_URL, MONITOR_TAB);
+        if (monitorWin) { monitorWin.focus(); }
+      }
+      $('btn-nav').addEventListener('click', function () { openMonitor(); setStep(2, 'done'); });
+      $('btn-review').addEventListener('click', function () { openMonitor(); setStep(4, 'done'); });
+      $('btn-load').addEventListener('click', function () { window.open(DBLOAD_URL, 'liberty-dbload'); setStep(5, 'done'); });
+      $('btn-watch').addEventListener('click', function () { openMonitor(); setStep(6, 'done'); });
+
+      /* ---- reachability probe: no-cors fetch resolves when something answers, rejects when nothing listens ---- */
+      function probe(url) {
+        var ctl = new AbortController();
+        var t = setTimeout(function () { ctl.abort(); }, 2000);
+        return fetch(url, { mode: 'no-cors', cache: 'no-store', signal: ctl.signal })
+          .then(function () { clearTimeout(t); return true; })
+          .catch(function () { clearTimeout(t); return false; });
+      }
+
+      /* ---- actions: hand a fixed libertydemo:// link to the local launcher app (no server involved) ---- */
+      function launch(action) { window.location.href = 'libertydemo://' + action; }
+
+      function expired(key) { return pending[key] && Date.now() - pending[key] > TIMEOUT[key]; }
+
+      function render() {
+        var lUp = up.l1 && up.l2;
+
+        // Step 1
+        if (up.monitor) { pending.monitor = 0; setStep(1, 'done'); setStatus(1, 'ok', 'Monitor is up at ' + MONITOR_URL); }
+        else if (pending.monitor && !expired('monitor')) { setStep(1, 'running'); setStatus(1, 'busy', 'Starting monitor (first build can take a minute)...'); }
+        else if (pending.monitor) { setStep(1, 'error'); setStatus(1, 'err', 'Not up after 5 minutes. See landing-page/.logs/monitor.log'); }
+        else { setStep(1, null); setStatus(1, null, ''); }
+        $('btn-monitor').disabled = up.monitor || (pending.monitor && !expired('monitor'));
+
+        // Step 3
+        if (lUp) { pending.liberty = 0; setStep(3, 'done'); setStatus(3, 'ok', 'Both Liberty servers are up (ports 9081 and 9082)'); }
+        else if (pending.liberty && !expired('liberty')) { setStep(3, 'running'); setStatus(3, 'busy', 'Starting Liberty servers (first start builds the apps)...'); }
+        else if (pending.liberty) { setStep(3, 'error'); setStatus(3, 'err', 'Not up after 10 minutes. See landing-page/.logs/liberty.log'); }
+        else if (up.l1 || up.l2) { setStep(3, 'running'); setStatus(3, null, 'Only one server is up (' + (up.l1 ? '9081' : '9082') + ')'); }
+        else { setStep(3, null); setStatus(3, null, ''); }
+        $('btn-liberty').disabled = lUp || (pending.liberty && !expired('liberty'));
+
+        // Step 7
+        var anyUp = up.monitor || up.l1 || up.l2;
+        if (pending.stop && !anyUp) {
+          pending.stop = 0;
+          setStep(7, 'done');
+          setStatus(7, 'ok', 'Demo stopped');
+          setStep(2, null);
+          setStep(4, null);
+          setStep(5, null);
+          setStep(6, null);
+        } else if (pending.stop && !expired('stop')) {
+          setStep(7, 'running');
+          setStatus(7, 'busy', 'Stopping demo...');
+        } else if (pending.stop && anyUp) {
+          setStep(7, 'error');
+          setStatus(7, 'err', 'Something is still running. See landing-page/.logs/stop.log');
+        } else {
+          setStep(7, null);
+          setStatus(7, null, '');
+        }
+        $('btn-finish').disabled = pending.stop && !expired('stop');
+      }
+
+      function poll() {
+        Promise.all([probe('http://localhost:8080/api/health'), probe('http://localhost:9081/'), probe('http://localhost:9082/')])
+          .then(function (r) { up.monitor = r[0]; up.l1 = r[1]; up.l2 = r[2]; render(); });
+      }
+
+      $('btn-monitor').addEventListener('click', function () {
+        pending.monitor = Date.now();
+        pending.stop = 0;
+        setStep(7, null);
+        setStatus(7, null, '');
+        render();
+        launch('start-monitor');
+      });
+      $('btn-liberty').addEventListener('click', function () {
+        pending.liberty = Date.now();
+        pending.stop = 0;
+        setStep(7, null);
+        setStatus(7, null, '');
+        render();
+        launch('start-liberty');
+      });
+      $('btn-finish').addEventListener('click', function () {
+        if (!window.confirm('Stop the monitor and both Liberty servers?')) { return; }
+        pending.stop = Date.now();
+        pending.monitor = 0;
+        pending.liberty = 0;
+        render();
+        launch('stop-demo');
+      });
+
+      poll();
+      setInterval(poll, 3000);
+    })();
+  </script>
+</body>
+</html>

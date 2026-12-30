@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liberty on Liberty | Generative Visual Computing Suite</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="portal-body">
+
+    <main class="page">
+
+        <header class="page__header">
+            <h1 class="page__title">Liberty on Liberty</h1>
+            <p class="page__subtitle">Generative visual computing suite: interactive geometric simulations hosted on Open Liberty and Jakarta EE 10.</p>
+        </header>
+
+        <!-- HOME panel (same pattern as the Liberty Monitor home) -->
+        <section class="welcome-hero" aria-labelledby="home-title">
+            <div class="welcome-hero__header">
+                <div class="welcome-hero__title-group">
+                    <div>
+                        <span class="eyebrow">Home</span>
+                        <h2 class="hero-title" id="home-title">Visual Computing Studios</h2>
+                    </div>
+                    <span id="server-badge" class="status-badge offline" role="status">Checking...</span>
+                    <span id="server-info-text" class="server-info"></span>
+                </div>
+                <span class="section__count">6 studios</span>
+            </div>
+            <div class="meta-tags">
+                <span class="cds--tag"><strong>Open Liberty</strong> 24.0.0.12</span>
+                <span class="cds--tag"><strong>Jakarta EE 10</strong> Web Profile</span>
+                <span class="cds--tag"><strong>MicroProfile Health</strong> 4.0</span>
+                <span class="cds--tag"><strong>HTML5 Canvas / WebGL</strong> 60 FPS</span>
+            </div>
+        </section>
+
+        <!-- Studio tiles -->
+        <section id="effects-section" aria-label="Visual computing studios">
+            <div class="effects-grid">
+
+                <article class="cds--tile cds--tile--clickable effect-card">
+                    <div class="effect-preview-box">
+                        <canvas id="mini-voronoi-preview" class="effect-preview-canvas" aria-hidden="true"></canvas>
+                    </div>
+                    <div class="effect-card-body">
+                        <div class="effect-card__header">
+                            <div class="effect-card__icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                            </div>
+                            <div class="effect-card__title-wrap">
+                                <h3 class="effect-title"><a href="voronoi.html" class="tile-link">Voronoi &amp; Cellular Dynamics</a></h3>
+                                <span class="effect-category">Generative Geometry</span>
+                            </div>
+                            <span class="tile-chevron"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M22 16L12 26l-1.4-1.4 8.6-8.6-8.6-8.6L12 6z"/></svg></span>
+                        </div>
+                        <div class="effect-desc-block">
+                            <p class="effect-desc-line-1">Interactive generative Voronoi tessellations &amp; cellular noise patterns.</p>
+                            <p class="effect-desc-line-2">Full parametric control with custom color palettes, distance metrics, and Lloyd relaxation.</p>
+                        </div>
+                        <div class="effect-tags">
+                                <span class="effect-tag">Bowyer-Watson</span>
+                                <span class="effect-tag">Lloyd Relaxation</span>
+                                <span class="effect-tag">13 Color Palettes</span>
+                                <span class="effect-tag">Pure White Mode</span>
+                                <span class="effect-tag">Worley Noise</span>
+                                <span class="effect-tag">SVG / PNG Export</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="cds--tile cds--tile--clickable effect-card">
+                    <div class="effect-preview-box">
+                        <canvas id="mini-rd-preview" class="effect-preview-canvas" aria-hidden="true"></canvas>
+                    </div>
+                    <div class="effect-card-body">
+                        <div class="effect-card__header">
+                            <div class="effect-card__icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M8 12a4 4 0 0 1 8 0"></path><path d="M12 8v8"></path></svg>
+                            </div>
+                            <div class="effect-card__title-wrap">
+                                <h3 class="effect-title"><a href="reaction-diffusion.html" class="tile-link">Reaction-Diffusion (Gray-Scott)</a></h3>
+                                <span class="effect-category">Biochemical Morphogenesis</span>
+                            </div>
+                            <span class="tile-chevron"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M22 16L12 26l-1.4-1.4 8.6-8.6-8.6-8.6L12 6z"/></svg></span>
+                        </div>
+                        <div class="effect-desc-block">
+                            <p class="effect-desc-line-1">Turing morphogenesis &amp; chemical labyrinth simulation.</p>
+                            <p class="effect-desc-line-2">Non-linear partial differential equations generating organic spots, stripes, and coral textures.</p>
+                        </div>
+                        <div class="effect-tags">
+                                <span class="effect-tag">Gray-Scott PDE</span>
+                                <span class="effect-tag">3D Normal Mapping</span>
+                                <span class="effect-tag">Chemical Dropper</span>
+                                <span class="effect-tag">Bioluminescent Emerald</span>
+                                <span class="effect-tag">Turing Mitosis</span>
+                                <span class="effect-tag">High-Res Export</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="cds--tile cds--tile--clickable effect-card">
+                    <div class="effect-preview-box">
+                        <canvas id="mini-poincare-preview" class="effect-preview-canvas" aria-hidden="true"></canvas>
+                    </div>
+                    <div class="effect-card-body">
+                        <div class="effect-card__header">
+                            <div class="effect-card__icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a10 10 0 0 0 0 20"></path><path d="M2 12a10 10 0 0 0 20 0"></path></svg>
+                            </div>
+                            <div class="effect-card__title-wrap">
+                                <h3 class="effect-title"><a href="poincare-disk.html" class="tile-link">Hyperbolic Poincaré Disk</a></h3>
+                                <span class="effect-category">Non-Euclidean Space</span>
+                            </div>
+                            <span class="tile-chevron"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M22 16L12 26l-1.4-1.4 8.6-8.6-8.6-8.6L12 6z"/></svg></span>
+                        </div>
+                        <div class="effect-desc-block">
+                            <p class="effect-desc-line-1">Conformal non-Euclidean {p,q} Schläfli tessellations.</p>
+                            <p class="effect-desc-line-2">Escher-style hyperbolic tiling with Möbius transformations and interactive geodesic deformation.</p>
+                        </div>
+                        <div class="effect-tags">
+                                <span class="effect-tag">Möbius Maps</span>
+                                <span class="effect-tag">Schläfli {p,q}</span>
+                                <span class="effect-tag">Escher Limit</span>
+                                <span class="effect-tag">Klein Quartic</span>
+                                <span class="effect-tag">Pure White Mode</span>
+                                <span class="effect-tag">Vector SVG</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="cds--tile cds--tile--clickable effect-card">
+                    <div class="effect-preview-box">
+                        <canvas id="mini-flow-preview" class="effect-preview-canvas" aria-hidden="true"></canvas>
+                    </div>
+                    <div class="effect-card-body">
+                        <div class="effect-card__header">
+                            <div class="effect-card__icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12h20"></path><path d="M17 7l5 5-5 5"></path><path d="M2 6h12"></path><path d="M10 18H2"></path></svg>
+                            </div>
+                            <div class="effect-card__title-wrap">
+                                <h3 class="effect-title"><a href="flow-field.html" class="tile-link">Vector Flow Fields &amp; Swarms</a></h3>
+                                <span class="effect-category">Kinematic Fields</span>
+                            </div>
+                            <span class="tile-chevron"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M22 16L12 26l-1.4-1.4 8.6-8.6-8.6-8.6L12 6z"/></svg></span>
+                        </div>
+                        <div class="effect-desc-block">
+                            <p class="effect-desc-line-1">Perlin curl noise trajectories &amp; particle physics.</p>
+                            <p class="effect-desc-line-2">Autonomous steering behaviors, fluid vortex streamlines, and multi-attractor orbital fields.</p>
+                        </div>
+                        <div class="effect-tags">
+                                <span class="effect-tag">Simplex Curl Noise</span>
+                                <span class="effect-tag">Incompressible Flow</span>
+                                <span class="effect-tag">25k Particles</span>
+                                <span class="effect-tag">Attractor Wells</span>
+                                <span class="effect-tag">Pure White Ink</span>
+                                <span class="effect-tag">PNG Export</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="cds--tile cds--tile--clickable effect-card">
+                    <div class="effect-preview-box">
+                        <canvas id="mini-raymarch-preview" class="effect-preview-canvas" aria-hidden="true"></canvas>
+                    </div>
+                    <div class="effect-card-body">
+                        <div class="effect-card__header">
+                            <div class="effect-card__icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon><line x1="12" y1="22" x2="12" y2="15.5"></line><polyline points="22 8.5 12 15.5 2 8.5"></polyline></svg>
+                            </div>
+                            <div class="effect-card__title-wrap">
+                                <h3 class="effect-title"><a href="fractal-raymarcher.html" class="tile-link">Fractal Raymarching &amp; SDF</a></h3>
+                                <span class="effect-category">Signed Distance Fields</span>
+                            </div>
+                            <span class="tile-chevron"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M22 16L12 26l-1.4-1.4 8.6-8.6-8.6-8.6L12 6z"/></svg></span>
+                        </div>
+                        <div class="effect-desc-block">
+                            <p class="effect-desc-line-1">Volumetric 3D Mandelbulb &amp; Quaternion Julia sets.</p>
+                            <p class="effect-desc-line-2">Sphere-tracing raymarching with subsurface scattering, soft ambient occlusion, and lighting.</p>
+                        </div>
+                        <div class="effect-tags">
+                                <span class="effect-tag">Sphere Tracing</span>
+                                <span class="effect-tag">3D Mandelbulb</span>
+                                <span class="effect-tag">Quaternion Julia</span>
+                                <span class="effect-tag">Menger Sponge</span>
+                                <span class="effect-tag">Soft Shadows &amp; AO</span>
+                                <span class="effect-tag">Pure White Mode</span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="cds--tile cds--tile--clickable effect-card">
+                    <div class="effect-preview-box">
+                        <canvas id="mini-fluid-preview" class="effect-preview-canvas" aria-hidden="true"></canvas>
+                    </div>
+                    <div class="effect-card-body">
+                        <div class="effect-card__header">
+                            <div class="effect-card__icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 16c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"></path><path d="M2 12c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"></path><path d="M2 8c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"></path></svg>
+                            </div>
+                            <div class="effect-card__title-wrap">
+                                <h3 class="effect-title"><a href="fluid-dynamics.html" class="tile-link">Fluid Dynamics &amp; Navier-Stokes</a></h3>
+                                <span class="effect-category">Fluid Mechanics</span>
+                            </div>
+                            <span class="tile-chevron"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M22 16L12 26l-1.4-1.4 8.6-8.6-8.6-8.6L12 6z"/></svg></span>
+                        </div>
+                        <div class="effect-desc-block">
+                            <p class="effect-desc-line-1">Incompressible Eulerian fluid velocity &amp; dye simulation.</p>
+                            <p class="effect-desc-line-2">Real-time pressure Poisson solver with vorticity confinement and smoke/liquid advection.</p>
+                        </div>
+                        <div class="effect-tags">
+                                <span class="effect-tag">Navier-Stokes</span>
+                                <span class="effect-tag">Poisson Solver</span>
+                                <span class="effect-tag">Vorticity Confinement</span>
+                                <span class="effect-tag">K&aacute;rm&aacute;n Street</span>
+                                <span class="effect-tag">Multi-Color Dye</span>
+                                <span class="effect-tag">Sumi-e Ink Mode</span>
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- Runtime section (same pattern as the monitor "Application" section) -->
+        <section id="telemetry-section" class="home-section" aria-labelledby="runtime-title">
+            <div class="home-section__header">
+                <div>
+                    <span class="eyebrow">Runtime</span>
+                    <h2 class="home-section__title" id="runtime-title">Open Liberty Runtime and Telemetry</h2>
+                </div>
+                <a href="health" target="_blank" rel="noopener" class="btn btn-secondary">MicroProfile Health</a>
+            </div>
+
+            <div class="category-grid">
+                <div class="cds--tile telemetry-tile">
+                    <div class="telemetry-box-label">Application Server</div>
+                    <div class="telemetry-box-val" id="telemetry-server">Open Liberty 24.0.0.12</div>
+                    <div class="telemetry-box-sub">Jakarta EE 10 Web Profile</div>
+                </div>
+
+                <div class="cds--tile telemetry-tile">
+                    <div class="telemetry-box-label">Java Runtime</div>
+                    <div class="telemetry-box-val" id="telemetry-java">Java 17 (Semeru OpenJ9)</div>
+                    <div class="telemetry-box-sub">JVM Optimization Active</div>
+                </div>
+
+                <div class="cds--tile telemetry-tile">
+                    <div class="telemetry-box-label">Server Memory (Heap)</div>
+                    <div class="telemetry-box-val" id="telemetry-memory">Loading...</div>
+                    <div class="telemetry-box-sub" id="telemetry-heap-sub">Max JVM Heap</div>
+                </div>
+
+                <div class="cds--tile telemetry-tile">
+                    <div class="telemetry-box-label">Endpoints Status</div>
+                    <div class="telemetry-box-val is-ok" id="telemetry-status">14 REST Active</div>
+                    <div class="telemetry-box-sub">/api/info &bull; /api/raymarch &bull; /api/fluid</div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="portal-footer">
+            <p>Liberty on Liberty &bull; Generative Computing &amp; Mathematical Visualizers on Open Liberty</p>
+            <p>Powered by IBM Semeru Runtime, Jakarta RESTful Web Services 3.1, JSON-B 3.0, MicroProfile Health 4.0</p>
+        </footer>
+
+    </main>
+
+    <!-- Simulation Scripts & Portal Animation -->
+    <script src="js/voronoi-math.js"></script>
+    <script src="js/voronoi-renderer.js"></script>
+    <script src="js/rd-engine.js"></script>
+    <script src="js/poincare-math.js"></script>
+    <script src="js/flow-engine.js"></script>
+    <script src="js/raymarch-engine.js"></script>
+    <script src="js/fluid-engine.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check server health and populate telemetry
+            async function checkServer() {
+                const badge = document.getElementById('server-badge');
+                const infoText = document.getElementById('server-info-text');
+                const tServer = document.getElementById('telemetry-server');
+                const tJava = document.getElementById('telemetry-java');
+                const tMem = document.getElementById('telemetry-memory');
+                const tHeapSub = document.getElementById('telemetry-heap-sub');
+
+                try {
+                    const res = await fetch('api/info');
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (badge) {
+                            badge.className = 'status-badge online';
+                            badge.textContent = 'Online';
+                        }
+                        if (infoText) {
+                            infoText.textContent = `${data.appServer} | ${data.javaVersion}`;
+                        }
+                        if (tServer) tServer.textContent = data.appServer;
+                        if (tJava) tJava.textContent = `${data.javaVendor} ${data.javaVersion}`;
+                        if (tMem && data.usedMemoryMB !== undefined) {
+                            tMem.textContent = `${data.usedMemoryMB} MB / ${data.maxMemoryMB} MB`;
+                            if (tHeapSub) tHeapSub.textContent = `${data.freeMemoryMB} MB free (${data.availableProcessors} Cores)`;
+                        }
+                    } else {
+                        throw new Error('API response not ok');
+                    }
+                } catch (err) {
+                    if (badge) {
+                        badge.className = 'status-badge offline';
+                        badge.textContent = 'Standalone';
+                    }
+                    if (infoText) {
+                        infoText.textContent = 'Open Liberty (Client-Side Rendering Active)';
+                    }
+                    if (tMem) tMem.textContent = 'Active (Local)';
+                }
+            }
+
+            checkServer();
+            setInterval(checkServer, 10000);
+
+            // 1. Animate mini preview canvas inside Voronoi card
+            const vCanvas = document.getElementById('mini-voronoi-preview');
+            if (vCanvas) {
+                const ctx = vCanvas.getContext('2d');
+                let width = vCanvas.clientWidth || 380;
+                let height = vCanvas.clientHeight || 180;
+                vCanvas.width = width * window.devicePixelRatio;
+                vCanvas.height = height * window.devicePixelRatio;
+                ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+                const pts = [];
+                for (let i = 0; i < 20; i++) {
+                    pts.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        vx: (Math.random() - 0.5) * 0.8,
+                        vy: (Math.random() - 0.5) * 0.8
+                    });
+                }
+
+                const palette = ['#0f62fe', '#8a3ffc', '#ee538b', '#009d9a', '#0043ce'];
+
+                function renderVoronoiMini() {
+                    width = vCanvas.clientWidth || 380;
+                    height = vCanvas.clientHeight || 180;
+
+                    pts.forEach(p => {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        if (p.x < 0 || p.x > width) p.vx *= -1;
+                        if (p.y < 0 || p.y > height) p.vy *= -1;
+                    });
+
+                    const cells = VoronoiMath.computeVoronoiCells(pts, width, height, 'euclidean', 3.0);
+                    ctx.clearRect(0, 0, width, height);
+
+                    cells.forEach((cell, idx) => {
+                        if (!cell.polygon || cell.polygon.length < 3) return;
+                        ctx.beginPath();
+                        ctx.moveTo(cell.polygon[0].x, cell.polygon[0].y);
+                        for (let i = 1; i < cell.polygon.length; i++) {
+                            ctx.lineTo(cell.polygon[i].x, cell.polygon[i].y);
+                        }
+                        ctx.closePath();
+                        ctx.fillStyle = palette[idx % palette.length];
+                        ctx.globalAlpha = 0.85;
+                        ctx.fill();
+                        ctx.globalAlpha = 1.0;
+                        ctx.strokeStyle = '#000000';
+                        ctx.lineWidth = 1.5;
+                        ctx.stroke();
+
+                        ctx.beginPath();
+                        ctx.arc(cell.site.x, cell.site.y, 3, 0, Math.PI * 2);
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fill();
+                        ctx.strokeStyle = '#000000';
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    });
+
+                    requestAnimationFrame(renderVoronoiMini);
+                }
+
+                renderVoronoiMini();
+            }
+
+            // 2. Animate mini preview canvas inside Reaction-Diffusion card
+            const rdCanvas = document.getElementById('mini-rd-preview');
+            if (rdCanvas) {
+                const rdCtx = rdCanvas.getContext('2d');
+                let width = rdCanvas.clientWidth || 380;
+                let height = rdCanvas.clientHeight || 180;
+                rdCanvas.width = width;
+                rdCanvas.height = height;
+
+                const rdEngine = new ReactionDiffusionEngine(160, 90);
+                rdEngine.feed = 0.029;
+                rdEngine.kill = 0.057;
+                rdEngine.iterations = 8;
+                rdEngine.seedRandomDrops(10, 4);
+
+                let frameCount = 0;
+                function renderRDMini() {
+                    rdEngine.step();
+                    rdEngine.render(rdCtx, { mode: 'emboss', palette: 'emerald' });
+
+                    frameCount++;
+                    if (frameCount % 600 === 0) {
+                        rdEngine.seedRandomDrops(8, 4);
+                    }
+
+                    requestAnimationFrame(renderRDMini);
+                }
+
+                renderRDMini();
+            }
+
+            // 3. Animate mini preview canvas inside Poincaré Disk card
+            const pCanvas = document.getElementById('mini-poincare-preview');
+            if (pCanvas) {
+                const pCtx = pCanvas.getContext('2d');
+                let width = pCanvas.clientWidth || 380;
+                let height = pCanvas.clientHeight || 180;
+                pCanvas.width = width * window.devicePixelRatio;
+                pCanvas.height = height * window.devicePixelRatio;
+                pCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+                const polys = PoincareMath.generateTessellation(6, 4, 3);
+                const colors = ['#e8dcc4', '#1f2421', '#8c2d19', '#3b5a70'];
+                let rot = 0;
+
+                function renderPoincareMini() {
+                    width = pCanvas.clientWidth || 380;
+                    height = pCanvas.clientHeight || 180;
+                    const cx = width / 2;
+                    const cy = height / 2;
+                    const radius = Math.min(width, height) * 0.44;
+
+                    pCtx.clearRect(0, 0, width, height);
+
+                    pCtx.save();
+                    pCtx.beginPath();
+                    pCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+                    pCtx.clip();
+
+                    pCtx.fillStyle = '#ffffff';
+                    pCtx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+
+                    rot += 0.002;
+                    const mobius = new PoincareMath.Mobius(new PoincareMath.Complex(0, 0), rot);
+
+                    polys.forEach((poly, polyIdx) => {
+                        const transformed = poly.vertices.map(v => mobius.apply(v));
+                        pCtx.beginPath();
+                        for (let i = 0; i < 6; i++) {
+                            const z1 = transformed[i];
+                            const z2 = transformed[(i + 1) % 6];
+                            const s1x = cx + z1.re * radius;
+                            const s1y = cy + z1.im * radius;
+                            const s2x = cx + z2.re * radius;
+                            const s2y = cy + z2.im * radius;
+
+                            if (i === 0) pCtx.moveTo(s1x, s1y);
+
+                            const geo = PoincareMath.getGeodesicCircle(z1, z2);
+                            if (geo.isLine) {
+                                pCtx.lineTo(s2x, s2y);
+                            } else {
+                                const ccx = cx + geo.center.re * radius;
+                                const ccy = cy + geo.center.im * radius;
+                                const circleRadius = geo.radius * radius;
+                                const ang1 = Math.atan2(s1y - ccy, s1x - ccx);
+                                const ang2 = Math.atan2(s2y - ccy, s2x - ccx);
+                                const cross = z1.re * z2.im - z1.im * z2.re;
+                                pCtx.arc(ccx, ccy, circleRadius, ang1, ang2, cross < 0);
+                            }
+                        }
+                        pCtx.closePath();
+                        pCtx.fillStyle = colors[polyIdx % colors.length];
+                        pCtx.globalAlpha = 0.85;
+                        pCtx.fill();
+                        pCtx.globalAlpha = 1.0;
+                        pCtx.strokeStyle = '#000000';
+                        pCtx.lineWidth = 1;
+                        pCtx.stroke();
+                    });
+
+                    pCtx.restore();
+
+                    pCtx.beginPath();
+                    pCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+                    pCtx.strokeStyle = '#ee538b';
+                    pCtx.lineWidth = 1.5;
+                    pCtx.stroke();
+
+                    requestAnimationFrame(renderPoincareMini);
+                }
+
+                renderPoincareMini();
+            }
+
+            // 4. Animate mini preview canvas inside Flow Field card
+            const fCanvas = document.getElementById('mini-flow-preview');
+            if (fCanvas) {
+                const fCtx = fCanvas.getContext('2d');
+                let width = fCanvas.clientWidth || 380;
+                let height = fCanvas.clientHeight || 180;
+                fCanvas.width = width;
+                fCanvas.height = height;
+
+                const flowEngine = new FlowFieldEngine(width, height, 1500);
+                flowEngine.noiseScale = 0.005;
+                flowEngine.fieldStrength = 1.8;
+                flowEngine.trailPersistence = 0.12;
+
+                function renderFlowMini() {
+                    flowEngine.update(null);
+                    flowEngine.render(fCtx, { colorMode: 'speed', palette: 'deepspace' });
+                    requestAnimationFrame(renderFlowMini);
+                }
+
+                renderFlowMini();
+            }
+
+            // 5. Animate mini preview canvas inside Raymarching card
+            const rCanvas = document.getElementById('mini-raymarch-preview');
+            if (rCanvas) {
+                try {
+                    const rayEngine = new RaymarchEngine(rCanvas);
+                    rayEngine.params.maxSteps = 60;
+                    rayEngine.params.maxIterations = 10;
+                    rayEngine.params.fractalType = 'mandelbulb';
+                    rayEngine.params.power = 8.0;
+                    rayEngine.params.palette = 'cyberpunk';
+                    rayEngine.camera.distance = 2.8;
+
+                    let rayStartTime = performance.now();
+                    function renderRayMini(t) {
+                        const sec = (t - rayStartTime) * 0.001;
+                        rayEngine.camera.yaw += 0.008;
+                        rayEngine.render(sec);
+                        requestAnimationFrame(renderRayMini);
+                    }
+                    requestAnimationFrame(renderRayMini);
+                } catch (e) {
+                    console.warn('Raymarch mini preview fallback:', e);
+                }
+            }
+
+            // 6. Animate mini preview canvas inside Fluid Dynamics card
+            const flCanvas = document.getElementById('mini-fluid-preview');
+            if (flCanvas) {
+                const flCtx = flCanvas.getContext('2d');
+                let width = flCanvas.clientWidth || 380;
+                let height = flCanvas.clientHeight || 180;
+                flCanvas.width = width;
+                flCanvas.height = height;
+
+                const fluidEngine = new FluidEngine(96, 48);
+                fluidEngine.setObstacleShape('cylinder');
+                fluidEngine.vorticityStrength = 25.0;
+                fluidEngine.dyeDissipation = 0.992;
+
+                let fluidTimer = 0;
+                function renderFluidMini() {
+                    fluidTimer++;
+                    // Inject continuous flow
+                    for (let j = 2; j < fluidEngine.h - 2; j += 2) {
+                        const wave = Math.sin(fluidTimer * 0.08 + j * 0.3);
+                        fluidEngine.addVelocity(2, j, 1.2 + wave * 0.2, 0.05 * wave, 2);
+                        if (j % 4 === 0) {
+                            fluidEngine.addDye(2, j, 0.1, 0.8, 1.0, 2);
+                        }
+                    }
+                    fluidEngine.step();
+                    fluidEngine.render(flCtx, { mode: 'dye', palette: 'cyberpunk' });
+                    requestAnimationFrame(renderFluidMini);
+                }
+
+                renderFluidMini();
+            }
+        });
+    </script>
+</body>
+</html>

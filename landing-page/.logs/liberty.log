@@ -1,0 +1,17 @@
+Thu Dec 17 14:27:29 -03 2026 liberty: /Users/sebasporro/Bob_demo_builder/landing-page/../demo-001-liberty-monitor/scripts/start-liberty.sh start all
+
+Starting server monitor-demo.
+Server monitor-demo started with process ID 15481.
+Waiting for https://localhost:9444 
+Liberty monitor-demo is up (health/ready = 200, 'monitor' user accepted).
+Voronoi app: http://localhost:9081/   Load generator: http://localhost:9081/load/   DB Load generator: http://localhost:9081/dbload/   Sample app: http://localhost:9081/sample/
+Next: ./scripts/run-demo.sh   (starts the monitor on http://localhost:8080)
+
+
+Starting server monitor-demo-2.
+Server monitor-demo-2 started with process ID 15596.
+Waiting for https://localhost:9445 
+Liberty monitor-demo-2 is up (health/ready = 200, 'monitor' user accepted).
+Voronoi app: http://localhost:9082/   Load generator: http://localhost:9082/load/   DB Load generator: http://localhost:9082/dbload/   Sample app: http://localhost:9082/sample/
+Next: ./scripts/run-demo.sh   (starts the monitor on http://localhost:8080)
+

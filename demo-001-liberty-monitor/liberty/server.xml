@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Standalone Liberty config for the monitor (Open Liberty or WebSphere Liberty).
+  Passwords come from environment variables. scripts/start-liberty.sh generates and sets them
+  (kept in liberty/.runtime/monitor.env); when starting Liberty yourself, export:
+    LIBERTY_PASSWORD=...             # password of the read-only "monitor" user
+    LIBERTY_KEYSTORE_PASSWORD=...
+-->
+<server description="Liberty monitor demo">
+
+  <featureManager>
+    <!-- JMX over HTTPS: the monitor reads /IBMJMXConnectorREST (memory, CPU, GC, threads) -->
+    <feature>restConnector-2.0</feature>
+    <!-- Performance MXBeans: thread pool, connection pools, sessions, HTTP request stats -->
+    <feature>monitor-1.0</feature>
+    <!-- /health/started, /health/live, /health/ready -->
+    <feature>mpHealth-3.1</feature>
+    <!-- Slow / hung request counts (RequestTimingStats) -->
+    <feature>requestTiming-1.0</feature>
+    <feature>servlet-4.0</feature>
+    <feature>jaxrs-2.1</feature>
+    <feature>jsonb-1.0</feature>
+    <feature>jsonp-1.1</feature>
+  </featureManager>
+
+  <!-- Ports and bind address come from scripts/start-liberty.sh (defaults 9081 / 9444, localhost only). -->
+  <variable name="http.port" defaultValue="9081"/>
+  <variable name="https.port" defaultValue="9444"/>
+  <httpEndpoint id="defaultHttpEndpoint" host="localhost" httpPort="${http.port}" httpsPort="${https.port}"/>
+
+  <keyStore id="defaultKeyStore" password="${env.LIBERTY_KEYSTORE_PASSWORD}"/>
+
+  <!-- One read-only user: enough for GET requests, cannot change the server. -->
+  <basicRegistry id="basic" realm="LibertyMonitorRealm">
+    <user name="monitor" password="${env.LIBERTY_PASSWORD}"/>
+  </basicRegistry>
+
+  <reader-role>
+    <user>monitor</user>
+  </reader-role>
+
+  <!-- A request is "slow" after 2s and "hung" after 1 minute; both become signals in the dashboard. -->
+  <requestTiming slowRequestThreshold="2s" hungRequestThreshold="1m"/>
+
+  <webApplication id="sample-app" location="sample-app.war" contextRoot="/sample"/>
+
+  <!-- Load generator: sliders that add CPU / heap load to this server (see load-generator/). Localhost only. -->
+  <webApplication id="load-generator" location="load-generator.war" contextRoot="/load"/>
+
+  <!-- Database Load Generator: R/W load against local database -->
+  <webApplication id="db-load-generator" location="db-load-generator.war" contextRoot="/dbload"/>
+
+  <!-- Voronoi Effect & Generative Visual Computing Suite -->
+  <webApplication id="voronoi-app" location="voronoi-app.war" contextRoot="/"/>
+</server>

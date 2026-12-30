@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en" data-carbon-theme="g10">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Liberty DB Load Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* IBM Carbon g10 - flat, square-cornered, neutral borders; same tokens as the Liberty Monitor UI. */
+    :root {
+      --cds-background: #f4f4f4;
+      --cds-layer-01: #ffffff;
+      --cds-layer-02: #f4f4f4;
+      --cds-layer-accent-01: #e0e0e0;
+      --cds-layer-hover-01: #e8e8e8;
+      --cds-text-primary: #161616;
+      --cds-text-secondary: #525252;
+      --cds-text-on-color: #ffffff;
+      --cds-link-primary: #0f62fe;
+      --cds-border-subtle-01: #e0e0e0;
+      --cds-border-strong-01: #8d8d8d;
+      --cds-focus: #0f62fe;
+      --cds-button-primary: #0f62fe;
+      --cds-button-primary-hover: #0050e6;
+      --cds-button-secondary: #393939;
+      --cds-button-secondary-hover: #474747;
+      --cds-button-danger: #da1e28;
+      --cds-button-danger-hover: #ba1b23;
+      --cds-support-success: #198038;
+      --cds-support-error: #da1e28;
+      --cds-support-info: #0043ce;
+      --cds-support-unknown: #6f6f6f;
+      --cds-spacing-02: 0.25rem;
+      --cds-spacing-03: 0.5rem;
+      --cds-spacing-04: 0.75rem;
+      --cds-spacing-05: 1rem;
+      --cds-spacing-06: 1.5rem;
+      --cds-spacing-07: 2rem;
+      --cds-spacing-09: 3rem;
+      --cds-motion: 0.11s cubic-bezier(0.2, 0, 0.38, 0.9);
+      --cds-font: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --cds-mono: 'IBM Plex Mono', Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0; }
+
+    body {
+      font-family: var(--cds-font);
+      background: var(--cds-background);
+      color: var(--cds-text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input { font-family: inherit; }
+    button:focus-visible, input:focus-visible, .select-btn:focus-visible {
+      outline: 2px solid var(--cds-focus);
+      outline-offset: -2px;
+    }
+
+    .page { max-width: 1584px; margin: 0 auto; padding: var(--cds-spacing-07) var(--cds-spacing-06); }
+
+    /* Page header */
+    .page__header { margin-bottom: var(--cds-spacing-06); }
+    .page__title { font-size: 2rem; font-weight: 400; line-height: 1.25; }
+    .page__subtitle { font-size: 1rem; color: var(--cds-text-secondary); margin-top: var(--cds-spacing-02); }
+
+    /* Hero panel: eyebrow + title + live status */
+    .welcome-hero {
+      background: var(--cds-layer-01);
+      padding: var(--cds-spacing-06);
+      margin-bottom: var(--cds-spacing-07);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--cds-spacing-04);
+    }
+    .welcome-hero__title-group { display: flex; align-items: center; gap: var(--cds-spacing-04); flex-wrap: wrap; }
+    .eyebrow { display: block; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.32px; color: var(--cds-text-secondary); }
+    .hero-title { font-size: 1.75rem; font-weight: 400; line-height: 1.28572; }
+    .live-badge { display: inline-flex; align-items: center; gap: var(--cds-spacing-02); font-size: 0.75rem; letter-spacing: 0.32px; color: var(--cds-text-secondary); }
+    .status-dot { width: 8px; height: 8px; background: var(--cds-support-unknown); display: inline-block; }
+    .status-dot.active { background: var(--cds-support-success); }
+    .status-dot.error { background: var(--cds-support-error); }
+    .hero-target { font-family: var(--cds-mono); font-size: 0.75rem; letter-spacing: 0.32px; color: var(--cds-text-secondary); }
+
+    main { display: flex; flex-direction: column; gap: var(--cds-spacing-05); }
+
+    /* KPI tiles (Carbon tile with 4px rail) */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: var(--cds-spacing-05); }
+    .kpi-card {
+      background: var(--cds-layer-01);
+      border-left: 4px solid var(--cds-border-strong-01);
+      padding: var(--cds-spacing-05);
+      display: flex;
+      flex-direction: column;
+      gap: var(--cds-spacing-02);
+      min-height: 7.5rem;
+    }
+    .kpi-card.highlight { border-left-color: var(--cds-support-info); }
+    .kpi-card.success { border-left-color: var(--cds-support-success); }
+    .kpi-label { font-size: 0.75rem; letter-spacing: 0.32px; color: var(--cds-text-secondary); text-transform: uppercase; }
+    .kpi-value { font-size: 1.75rem; font-weight: 400; line-height: 1.28572; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.75rem; letter-spacing: 0.32px; color: var(--cds-text-secondary); display: flex; justify-content: space-between; gap: var(--cds-spacing-03); margin-top: auto; }
+    .kpi-sub b { font-weight: 600; color: var(--cds-text-primary); }
+    .kpi-sub .has-errors { color: var(--cds-support-error); font-weight: 600; }
+
+    .layout-row { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: var(--cds-spacing-05); }
+    .layout-col { display: flex; flex-direction: column; gap: var(--cds-spacing-05); min-width: 0; }
+    @media (max-width: 900px) { .layout-row { grid-template-columns: 1fr; } }
+
+    .card { background: var(--cds-layer-01); padding: var(--cds-spacing-06); }
+    .card-title { font-size: 1rem; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: var(--cds-spacing-04); }
+    .card-title .meta { font-size: 0.75rem; font-weight: 400; letter-spacing: 0.32px; color: var(--cds-text-secondary); }
+    .card-title .meta.mono { font-family: var(--cds-mono); }
+    .card-desc { font-size: 0.875rem; letter-spacing: 0.16px; color: var(--cds-text-secondary); margin: var(--cds-spacing-02) 0 var(--cds-spacing-06); }
+
+    /* Form controls */
+    .control-group { margin-bottom: var(--cds-spacing-06); }
+    .control-label-row { display: flex; justify-content: space-between; align-items: center; gap: var(--cds-spacing-04); margin-bottom: var(--cds-spacing-03); }
+    label, .field-label { font-size: 0.75rem; letter-spacing: 0.32px; color: var(--cds-text-secondary); }
+    .val-badge { font-family: var(--cds-mono); font-size: 0.75rem; color: var(--cds-text-primary); background: var(--cds-layer-02); padding: 0 var(--cds-spacing-03); min-height: 1.5rem; display: inline-flex; align-items: center; }
+
+    input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 2px; background: var(--cds-border-strong-01); outline: none; cursor: pointer; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--cds-text-primary); border: none; cursor: pointer; }
+    input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--cds-text-primary); border: none; cursor: pointer; }
+    input[type=range]::-webkit-slider-thumb:hover { background: var(--cds-button-primary); }
+    input[type=range]:focus-visible { outline-offset: 6px; }
+
+    .ratio-visual { display: flex; height: 8px; overflow: hidden; margin-top: var(--cds-spacing-04); }
+    .ratio-read { background: var(--cds-support-info); transition: width 0.2s; }
+    .ratio-write { background: #6929c4; transition: width 0.2s; }
+    .ratio-legend { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--cds-spacing-03); font-size: 0.75rem; letter-spacing: 0.32px; color: var(--cds-text-secondary); margin-top: var(--cds-spacing-03); }
+    .legend-item { display: flex; align-items: center; gap: var(--cds-spacing-02); }
+    .legend-box { width: 8px; height: 8px; }
+    .legend-box.read { background: var(--cds-support-info); }
+    .legend-box.write { background: #6929c4; }
+
+    /* Content switcher */
+    .select-grid { display: grid; grid-template-columns: repeat(3, 1fr); box-shadow: inset 0 0 0 1px var(--cds-border-strong-01); background: var(--cds-layer-02); }
+    .select-btn {
+      height: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 var(--cds-spacing-03);
+      font-size: 0.875rem;
+      letter-spacing: 0.16px;
+      color: var(--cds-text-secondary);
+      cursor: pointer;
+      text-align: center;
+      user-select: none;
+      transition: background-color var(--cds-motion);
+    }
+    .select-btn + .select-btn { box-shadow: -1px 0 0 var(--cds-border-strong-01); }
+    .select-btn:hover { background: var(--cds-layer-hover-01); color: var(--cds-text-primary); }
+    .select-btn.selected, .select-btn.selected:hover { background: #393939; color: var(--cds-text-on-color); }
+
+    /* Text field (filled layer + bottom border) */
+    input[type=text] {
+      width: 100%;
+      height: 2.5rem;
+      padding: 0 var(--cds-spacing-04);
+      font-family: var(--cds-mono);
+      font-size: 0.75rem;
+      color: var(--cds-text-primary);
+      background: var(--cds-layer-02);
+      border: none;
+      border-bottom: 1px solid var(--cds-border-strong-01);
+      outline: none;
+    }
+    input[type=text]:focus { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
+    .preset-row { display: flex; gap: var(--cds-spacing-03); margin-top: var(--cds-spacing-03); }
+
+    /* Buttons */
+    .actions-bar { display: flex; flex-wrap: wrap; gap: var(--cds-spacing-03); align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: var(--cds-spacing-03);
+      height: 2.5rem; padding: 0 var(--cds-spacing-05);
+      font-size: 0.875rem; letter-spacing: 0.16px;
+      border: none; cursor: pointer;
+      transition: background-color var(--cds-motion);
+    }
+    .btn-sm { height: 2rem; padding: 0 var(--cds-spacing-04); font-size: 0.75rem; }
+    .btn-primary { background: var(--cds-button-primary); color: var(--cds-text-on-color); }
+    .btn-primary:hover:not(:disabled) { background: var(--cds-button-primary-hover); }
+    .btn-stop { background: var(--cds-button-danger); color: var(--cds-text-on-color); }
+    .btn-stop:hover:not(:disabled) { background: var(--cds-button-danger-hover); }
+    .btn-secondary { background: var(--cds-button-secondary); color: var(--cds-text-on-color); }
+    .btn-secondary:hover:not(:disabled) { background: var(--cds-button-secondary-hover); }
+    .btn-ghost { background: transparent; color: var(--cds-link-primary); }
+    .btn-ghost:hover:not(:disabled) { background: var(--cds-layer-hover-01); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Live chart (light surface, neutral grid) */
+    .chart-container { width: 100%; height: 180px; background: var(--cds-layer-02); position: relative; overflow: hidden; }
+    svg.live-chart { width: 100%; height: 100%; display: block; }
+    .chart-grid { stroke: var(--cds-border-subtle-01); stroke-dasharray: 2 2; stroke-width: 1; vector-effect: non-scaling-stroke; }
+    .chart-area { fill: rgba(15, 98, 254, 0.16); }
+    .chart-line { fill: none; stroke: var(--cds-button-primary); stroke-width: 2; vector-effect: non-scaling-stroke; }
+
+    /* Activity log (Carbon g100 code surface, as in the monitor log panels) */
+    .console-card { background: var(--cds-layer-01); padding: var(--cds-spacing-06); }
+    .console-header { display: flex; justify-content: space-between; align-items: center; gap: var(--cds-spacing-04); margin-bottom: var(--cds-spacing-04); }
+    .console-title { font-size: 1rem; font-weight: 600; }
+    .console-stream { background: #161616; color: #c6c6c6; max-height: 10rem; min-height: 6rem; overflow-y: auto; display: flex; flex-direction: column-reverse; gap: var(--cds-spacing-02); padding: var(--cds-spacing-03) var(--cds-spacing-04); font-family: var(--cds-mono); font-size: 0.75rem; line-height: 1.55; }
+    .console-line { word-break: break-all; }
+    .console-line.error { color: #ff8389; }
+
+    /* Sample records table */
+    .table-container { overflow-x: auto; margin-top: var(--cds-spacing-04); }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    table.data-table th { background: var(--cds-layer-accent-01); text-align: left; padding: var(--cds-spacing-04) var(--cds-spacing-05); font-weight: 600; }
+    table.data-table td { padding: var(--cds-spacing-04) var(--cds-spacing-05); border-bottom: 1px solid var(--cds-border-subtle-01); font-family: var(--cds-mono); font-size: 0.75rem; vertical-align: middle; }
+    table.data-table tr:hover td { background: var(--cds-layer-hover-01); }
+    td.empty { text-align: center; color: var(--cds-text-secondary); }
+    td.payload { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .op-insert { font-weight: 600; color: var(--cds-support-success); }
+    .op-select { font-weight: 600; color: var(--cds-support-info); }
+    #sampleCard[hidden] { display: none; }
+
+    .footer { margin-top: var(--cds-spacing-07); padding-top: var(--cds-spacing-05); border-top: 1px solid var(--cds-border-subtle-01); font-size: 0.75rem; letter-spacing: 0.32px; color: var(--cds-text-secondary); }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <header class="page__header">
+      <h1 class="page__title">Database Load Generator</h1>
+      <p class="page__subtitle">Concurrent JDBC read and write workload on a Liberty server, to watch throughput, latency and thread signals react in Liberty Monitor.</p>
+    </header>
+
+    <section class="welcome-hero" aria-labelledby="hero-title">
+      <div class="welcome-hero__title-group">
+        <div>
+          <span class="eyebrow">Application</span>
+          <h2 class="hero-title" id="hero-title">Database R/W Load</h2>
+        </div>
+        <span class="live-badge" role="status"><span class="status-dot" id="statusDot"></span><span id="statusLabel">Idle</span></span>
+      </div>
+      <span class="hero-target" id="heroTarget"></span>
+    </section>
+
+    <main>
+
+      <!-- Top KPI tiles -->
+      <section class="kpi-grid" aria-label="Load metrics">
+        <div class="kpi-card highlight">
+          <div class="kpi-label">Active connections</div>
+          <div class="kpi-value" id="kpiConn">0 / 10</div>
+          <div class="kpi-sub">
+            <span>Worker threads</span>
+            <span id="kpiUptime">Uptime: 0s</span>
+          </div>
+        </div>
+
+        <div class="kpi-card success">
+          <div class="kpi-label">Throughput (ops/sec)</div>
+          <div class="kpi-value" id="kpiThroughput">0.0</div>
+          <div class="kpi-sub">
+            <span>R: <b id="kpiRps">0.0</b>/s</span>
+            <span>W: <b id="kpiWps">0.0</b>/s</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Total operations</div>
+          <div class="kpi-value" id="kpiTotalOps">0</div>
+          <div class="kpi-sub">
+            <span>Reads: <span id="kpiTotalReads">0</span></span>
+            <span>Writes: <span id="kpiTotalWrites">0</span></span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Average latency</div>
+          <div class="kpi-value" id="kpiAvgLatency">0.0 ms</div>
+          <div class="kpi-sub">
+            <span>P95: <span id="kpiP95Latency">0.0 ms</span></span>
+            <span id="kpiErrorCount">0 Errors</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Table rows in DB</div>
+          <div class="kpi-value" id="kpiRows">0</div>
+          <div class="kpi-sub">
+            <span>Table: db_load_records</span>
+            <span id="kpiDbEngine">H2 (Local)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Controls & real-time performance -->
+      <div class="layout-row">
+
+        <!-- Left: configuration -->
+        <section class="card">
+          <div class="card-title">
+            <span>Load configuration</span>
+            <span class="meta" id="cfgSummary">10 connections · 50% reads</span>
+          </div>
+          <div class="card-desc">Configure concurrent JDBC connections and read/write execution patterns.</div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="concurrencyRange">Concurrent connections</label>
+              <span class="val-badge" id="concurrencyVal">10 connections</span>
+            </div>
+            <input type="range" id="concurrencyRange" min="1" max="100" step="1" value="10">
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="readRatioRange">Workload mix (read vs write)</label>
+              <span class="val-badge" id="readRatioVal">50% Read / 50% Write</span>
+            </div>
+            <input type="range" id="readRatioRange" min="0" max="100" step="5" value="50">
+            <div class="ratio-visual">
+              <div class="ratio-read" id="ratioReadBar" style="width:50%;"></div>
+              <div class="ratio-write" id="ratioWriteBar" style="width:50%;"></div>
+            </div>
+            <div class="ratio-legend">
+              <div class="legend-item"><span class="legend-box read"></span><span>SELECT queries (point/range/agg)</span></div>
+              <div class="legend-item"><span class="legend-box write"></span><span>INSERT and UPDATE transactions</span></div>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <span class="field-label">Pacing delay per worker</span>
+              <span class="val-badge" id="delayVal">0 ms (Max Load)</span>
+            </div>
+            <div class="select-grid" id="delayGrid">
+              <div class="select-btn selected" data-delay="0">0 ms (Unthrottled)</div>
+              <div class="select-btn" data-delay="10">10 ms</div>
+              <div class="select-btn" data-delay="50">50 ms</div>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <span class="field-label">Write batch size</span>
+              <span class="val-badge" id="batchVal">1 row/txn</span>
+            </div>
+            <div class="select-grid" id="batchGrid">
+              <div class="select-btn selected" data-batch="1">1 row</div>
+              <div class="select-btn" data-batch="10">10 rows</div>
+              <div class="select-btn" data-batch="50">50 rows (Bulk)</div>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="dbUrlInput">Target database JDBC URL</label>
+              <button class="btn btn-ghost btn-sm" id="pingBtn" type="button">Test ping</button>
+            </div>
+            <input type="text" id="dbUrlInput" value="jdbc:h2:./data/load_test_db;DB_CLOSE_DELAY=-1;AUTO_SERVER=TRUE">
+            <div class="preset-row">
+              <button class="btn btn-ghost btn-sm" id="presetH2File" type="button">Preset: H2 file</button>
+              <button class="btn btn-ghost btn-sm" id="presetH2Mem" type="button">Preset: H2 memory</button>
+            </div>
+          </div>
+
+          <div class="actions-bar">
+            <button class="btn btn-primary" id="toggleLoadBtn" type="button">Start load</button>
+            <button class="btn btn-secondary" id="resetBtn" type="button">Reset counters</button>
+            <button class="btn btn-ghost" id="truncateBtn" type="button">Truncate table</button>
+          </div>
+        </section>
+
+        <!-- Right: throughput chart & activity log -->
+        <div class="layout-col">
+          <section class="card">
+            <div class="card-title">
+              <span>Live throughput (ops/sec)</span>
+              <span class="meta mono" id="chartPeak">Peak: 0.0</span>
+            </div>
+            <div class="card-desc">Real-time database query and transaction throughput over time.</div>
+
+            <div class="chart-container">
+              <svg class="live-chart" id="throughputChart" viewBox="0 0 500 180" preserveAspectRatio="none" role="img" aria-label="Throughput over time">
+                <line class="chart-grid" x1="0" y1="45" x2="500" y2="45"/>
+                <line class="chart-grid" x1="0" y1="90" x2="500" y2="90"/>
+                <line class="chart-grid" x1="0" y1="135" x2="500" y2="135"/>
+                <path class="chart-area" id="chartArea" d="M0,180 L500,180 Z"/>
+                <path class="chart-line" id="chartLine" d="M0,180 L500,180"/>
+              </svg>
+            </div>
+          </section>
+
+          <section class="console-card">
+            <div class="console-header">
+              <span class="console-title">Live activity log</span>
+              <button class="btn btn-ghost btn-sm" id="refreshSampleBtn" type="button">Fetch DB rows</button>
+            </div>
+            <div class="console-stream" id="logStream" role="log" aria-live="off">
+              <div class="console-line">Ready. Configure concurrent connections and click Start load.</div>
+            </div>
+          </section>
+        </div>
+
+      </div>
+
+      <!-- Sample records -->
+      <section class="card" id="sampleCard" hidden>
+        <div class="card-title">
+          <span>Recent records in db_load_records</span>
+          <button class="btn btn-ghost btn-sm" id="hideSampleBtn" type="button">Close</button>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Worker</th>
+                <th>Op type</th>
+                <th>Payload</th>
+                <th>Value</th>
+                <th>Status</th>
+                <th>Updated at</th>
+              </tr>
+            </thead>
+            <tbody id="sampleTableBody">
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="footer">Liberty DB Load Generator &middot; embedded H2 database &middot; <span id="footerHost"></span></footer>
+  </div>
+
+  <script>
+  (function() {
+    var API_BASE = 'api/db';
+    var isRunning = false;
+    var currentDelay = 0;
+    var currentBatch = 1;
+    var historyPoints = new Array(40).fill(0);
+
+    // Elements
+    var statusDot = document.getElementById('statusDot');
+    var statusLabel = document.getElementById('statusLabel');
+    var kpiConn = document.getElementById('kpiConn');
+    var kpiThroughput = document.getElementById('kpiThroughput');
+    var kpiRps = document.getElementById('kpiRps');
+    var kpiWps = document.getElementById('kpiWps');
+    var kpiTotalOps = document.getElementById('kpiTotalOps');
+    var kpiTotalReads = document.getElementById('kpiTotalReads');
+    var kpiTotalWrites = document.getElementById('kpiTotalWrites');
+    var kpiAvgLatency = document.getElementById('kpiAvgLatency');
+    var kpiP95Latency = document.getElementById('kpiP95Latency');
+    var kpiErrorCount = document.getElementById('kpiErrorCount');
+    var kpiRows = document.getElementById('kpiRows');
+    var kpiUptime = document.getElementById('kpiUptime');
+
+    var concurrencyRange = document.getElementById('concurrencyRange');
+    var concurrencyVal = document.getElementById('concurrencyVal');
+    var readRatioRange = document.getElementById('readRatioRange');
+    var readRatioVal = document.getElementById('readRatioVal');
+    var ratioReadBar = document.getElementById('ratioReadBar');
+    var ratioWriteBar = document.getElementById('ratioWriteBar');
+    var delayGrid = document.getElementById('delayGrid');
+    var delayVal = document.getElementById('delayVal');
+    var batchGrid = document.getElementById('batchGrid');
+    var batchVal = document.getElementById('batchVal');
+    var dbUrlInput = document.getElementById('dbUrlInput');
+    var cfgSummary = document.getElementById('cfgSummary');
+
+    var toggleLoadBtn = document.getElementById('toggleLoadBtn');
+    var resetBtn = document.getElementById('resetBtn');
+    var truncateBtn = document.getElementById('truncateBtn');
+    var pingBtn = document.getElementById('pingBtn');
+    var presetH2File = document.getElementById('presetH2File');
+    var presetH2Mem = document.getElementById('presetH2Mem');
+
+    var throughputChart = document.getElementById('throughputChart');
+    var chartArea = document.getElementById('chartArea');
+    var chartLine = document.getElementById('chartLine');
+    var chartPeak = document.getElementById('chartPeak');
+    var logStream = document.getElementById('logStream');
+
+    var sampleCard = document.getElementById('sampleCard');
+    var sampleTableBody = document.getElementById('sampleTableBody');
+    var refreshSampleBtn = document.getElementById('refreshSampleBtn');
+    var hideSampleBtn = document.getElementById('hideSampleBtn');
+
+    document.getElementById('heroTarget').textContent = location.host + location.pathname;
+    document.getElementById('footerHost').textContent = location.host;
+
+    // Setup input listeners
+    concurrencyRange.addEventListener('input', function() {
+      concurrencyVal.textContent = this.value + ' connections';
+      updateSummary();
+    });
+
+    readRatioRange.addEventListener('input', function() {
+      var r = parseInt(this.value, 10);
+      var w = 100 - r;
+      readRatioVal.textContent = r + '% Read / ' + w + '% Write';
+      ratioReadBar.style.width = r + '%';
+      ratioWriteBar.style.width = w + '%';
+      updateSummary();
+    });
+
+    function updateSummary() {
+      cfgSummary.textContent = concurrencyRange.value + ' connections · ' + readRatioRange.value + '% reads · ' + currentDelay + 'ms delay';
+    }
+
+    // Delay selector
+    delayGrid.querySelectorAll('.select-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        delayGrid.querySelectorAll('.select-btn').forEach(function(b) { b.classList.remove('selected'); });
+        btn.classList.add('selected');
+        currentDelay = parseInt(btn.getAttribute('data-delay'), 10);
+        delayVal.textContent = currentDelay === 0 ? '0 ms (Max Load)' : currentDelay + ' ms';
+        updateSummary();
+      });
+    });
+
+    // Batch selector
+    batchGrid.querySelectorAll('.select-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        batchGrid.querySelectorAll('.select-btn').forEach(function(b) { b.classList.remove('selected'); });
+        btn.classList.add('selected');
+        currentBatch = parseInt(btn.getAttribute('data-batch'), 10);
+        batchVal.textContent = currentBatch === 1 ? '1 row/txn' : currentBatch + ' rows/txn';
+      });
+    });
+
+    // Preset buttons
+    presetH2File.addEventListener('click', function() {
+      dbUrlInput.value = 'jdbc:h2:./data/load_test_db;DB_CLOSE_DELAY=-1;AUTO_SERVER=TRUE';
+    });
+    presetH2Mem.addEventListener('click', function() {
+      dbUrlInput.value = 'jdbc:h2:mem:load_test_mem;DB_CLOSE_DELAY=-1';
+    });
+
+    // API Helper
+    function apiCall(method, path, bodyParams) {
+      var url = API_BASE + path;
+      var opts = { method: method };
+      if (bodyParams) {
+        var params = new URLSearchParams(bodyParams);
+        url += '?' + params.toString();
+      }
+      return fetch(url, opts).then(function(res) {
+        return res.json().then(function(json) {
+          if (!res.ok) throw new Error(json.error || 'Server error ' + res.status);
+          return json;
+        });
+      });
+    }
+
+    // Ping DB
+    pingBtn.addEventListener('click', function() {
+      pingBtn.disabled = true;
+      pingBtn.textContent = 'Pinging...';
+      apiCall('POST', '/ping', { dbUrl: dbUrlInput.value })
+        .then(function(data) {
+          if (data.ok) {
+            alert('DB Connection Successful: ' + data.dbUrl);
+          } else {
+            alert('DB Ping Failed: ' + data.error);
+          }
+        })
+        .catch(function(err) {
+          alert('Error: ' + err.message);
+        })
+        .finally(function() {
+          pingBtn.disabled = false;
+          pingBtn.textContent = 'Test ping';
+        });
+    });
+
+    // Start / Stop Toggle
+    toggleLoadBtn.addEventListener('click', function() {
+      if (!isRunning) {
+        toggleLoadBtn.disabled = true;
+        apiCall('POST', '/start', {
+          concurrency: concurrencyRange.value,
+          readRatio: readRatioRange.value,
+          delayMs: currentDelay,
+          batchSize: currentBatch,
+          dbUrl: dbUrlInput.value
+        }).then(function(data) {
+          renderState(data);
+        }).catch(function(err) {
+          alert('Failed to start load: ' + err.message);
+        }).finally(function() {
+          toggleLoadBtn.disabled = false;
+        });
+      } else {
+        toggleLoadBtn.disabled = true;
+        apiCall('POST', '/stop')
+          .then(function(data) {
+            renderState(data);
+          })
+          .catch(function(err) {
+            alert('Failed to stop load: ' + err.message);
+          })
+          .finally(function() {
+            toggleLoadBtn.disabled = false;
+          });
+      }
+    });
+
+    // Reset Counters
+    resetBtn.addEventListener('click', function() {
+      apiCall('POST', '/reset').then(function(data) {
+        historyPoints = new Array(40).fill(0);
+        renderState(data);
+      });
+    });
+
+    // Truncate Table
+    truncateBtn.addEventListener('click', function() {
+      if (confirm('Truncate db_load_records table? All test rows will be deleted.')) {
+        apiCall('POST', '/truncate').then(function(data) {
+          renderState(data);
+        });
+      }
+    });
+
+    // Sample Table Inspector
+    refreshSampleBtn.addEventListener('click', function() {
+      apiCall('GET', '/sample', { limit: 10 }).then(function(rows) {
+        sampleTableBody.innerHTML = '';
+        if (rows.length === 0) {
+          sampleTableBody.innerHTML = '<tr><td class="empty" colspan="7">No records in table yet.</td></tr>';
+        } else {
+          rows.forEach(function(r) {
+            var tr = document.createElement('tr');
+            tr.innerHTML = '<td>' + r.id + '</td>'
+              + '<td>' + r.workerId + '</td>'
+              + '<td><span class="' + (r.opType === 'INSERT' ? 'op-insert' : 'op-select') + '">' + r.opType + '</span></td>'
+              + '<td class="payload">' + (r.payload || '') + '</td>'
+              + '<td>' + (Math.round(r.valNum * 100) / 100) + '</td>'
+              + '<td><span class="val-badge">' + r.status + '</span></td>'
+              + '<td>' + r.updatedAt + '</td>';
+            sampleTableBody.appendChild(tr);
+          });
+        }
+        sampleCard.hidden = false;
+      });
+    });
+
+    hideSampleBtn.addEventListener('click', function() {
+      sampleCard.hidden = true;
+    });
+
+    // Render State to UI
+    function renderState(s) {
+      isRunning = s.running;
+      if (isRunning) {
+        statusDot.className = 'status-dot active';
+        statusLabel.textContent = 'Running';
+        toggleLoadBtn.className = 'btn btn-stop';
+        toggleLoadBtn.textContent = 'Stop load';
+      } else {
+        statusDot.className = 'status-dot';
+        statusLabel.textContent = 'Idle';
+        toggleLoadBtn.className = 'btn btn-primary';
+        toggleLoadBtn.textContent = 'Start load';
+      }
+
+      kpiConn.textContent = (isRunning ? s.activeWorkers : 0) + ' / ' + s.concurrency;
+      kpiThroughput.textContent = s.totalOpsPerSec.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      kpiRps.textContent = s.readsPerSec.toFixed(1);
+      kpiWps.textContent = s.writesPerSec.toFixed(1);
+      kpiTotalOps.textContent = s.totalOps.toLocaleString();
+      kpiTotalReads.textContent = s.totalReads.toLocaleString();
+      kpiTotalWrites.textContent = s.totalWrites.toLocaleString();
+      kpiAvgLatency.textContent = s.avgLatencyMs.toFixed(2) + ' ms';
+      kpiP95Latency.textContent = s.p95LatencyMs.toFixed(2) + ' ms';
+      kpiRows.textContent = s.rowCount.toLocaleString();
+      kpiUptime.textContent = 'Uptime: ' + s.uptimeSec + 's';
+
+      kpiErrorCount.className = s.totalErrors > 0 ? 'has-errors' : '';
+      if (s.totalErrors > 0) {
+        kpiErrorCount.textContent = s.totalErrors + ' Errors (' + (s.lastError ? s.lastError.substring(0, 30) + '...' : '') + ')';
+      } else {
+        kpiErrorCount.textContent = '0 Errors';
+      }
+
+      // Update Chart History
+      historyPoints.push(s.totalOpsPerSec);
+      if (historyPoints.length > 40) historyPoints.shift();
+      drawChart(historyPoints);
+
+      // Render Logs
+      if (s.logs && s.logs.length > 0) {
+        logStream.innerHTML = '';
+        s.logs.forEach(function(l) {
+          var div = document.createElement('div');
+          div.className = 'console-line' + (l.indexOf('ERROR') !== -1 ? ' error' : '');
+          div.textContent = l;
+          logStream.appendChild(div);
+        });
+      }
+    }
+
+    // Chart Drawer
+    function drawChart(points) {
+      var max = Math.max.apply(null, points);
+      if (max < 10) max = 10;
+      chartPeak.textContent = 'Peak: ' + max.toFixed(1) + ' ops/s';
+
+      var w = 500, h = 180;
+      var step = w / (points.length - 1);
+      var pathD = '';
+      var areaD = 'M0,' + h + ' ';
+
+      points.forEach(function(p, i) {
+        var x = (i * step).toFixed(1);
+        var y = (h - (p / max) * (h - 20) - 10).toFixed(1);
+        if (i === 0) {
+          pathD += 'M' + x + ',' + y;
+          areaD += 'L' + x + ',' + y;
+        } else {
+          pathD += ' L' + x + ',' + y;
+          areaD += ' L' + x + ',' + y;
+        }
+      });
+
+      areaD += ' L' + w + ',' + h + ' Z';
+      chartLine.setAttribute('d', pathD);
+      chartArea.setAttribute('d', areaD);
+    }
+
+    // Refresh Poller
+    function poll() {
+      apiCall('GET', '/status')
+        .then(renderState)
+        .catch(function(err) {
+          statusDot.className = 'status-dot error';
+          statusLabel.textContent = 'Offline';
+        });
+    }
+
+    poll();
+    setInterval(poll, 1000);
+  })();
+  </script>
+</body>
+</html>

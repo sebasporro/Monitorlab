@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Fractal Raymarching &amp; SDF | Liberty on Liberty</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="studio-body">
+
+    <!-- Header Navigation -->
+    <header class="app-header">
+        <div class="brand-section">
+            <a href="index.html" class="portal-back-btn" title="Back to Liberty on Liberty Portal">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Liberty on Liberty</span>
+            </a>
+            <div class="header-divider">/</div>
+            <div class="brand-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+                    <line x1="12" y1="22" x2="12" y2="15.5"></line>
+                    <polyline points="22 8.5 12 15.5 2 8.5"></polyline>
+                </svg>
+            </div>
+            <div>
+                <h1 class="brand-title">3D Fractal Raymarching &amp; SDF</h1>
+                <div class="brand-subtitle">Sphere Tracing via WebGL 2 &amp; Jakarta EE 10 &bull; Open Liberty</div>
+            </div>
+        </div>
+
+        <div class="header-status">
+            <span id="server-badge" class="status-badge offline">Checking...</span>
+            <span id="server-info-text" class="server-info">Connecting to Open Liberty...</span>
+        </div>
+    </header>
+
+    <!-- Main Studio Viewport & Sidebar -->
+    <main class="app-main">
+
+        <!-- WebGL 2 Raymarching Viewport -->
+        <div class="canvas-container" id="canvas-container">
+            <canvas id="raymarch-canvas"></canvas>
+
+            <div class="canvas-hint">
+                <strong>Orbit Camera:</strong> Left-click + drag to orbit &bull; Right-click + drag to pan &bull; Scroll wheel / pinch to zoom
+            </div>
+
+            <!-- On-Canvas HUD Telemetry -->
+            <div class="canvas-hud">
+                <div class="hud-item">
+                    <span class="hud-label">Rendering Pipeline</span>
+                    <span class="hud-val">WebGL 2.0 ES</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">SDF Sphere Tracing</span>
+                    <span class="hud-val">Active (60 FPS)</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">Soft Shadows &amp; AO</span>
+                    <span class="hud-val">Enabled</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">Framerate</span>
+                    <span class="hud-val" id="fps-counter">60 FPS</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Control Panel -->
+        <aside class="app-sidebar">
+            <div class="sidebar-content">
+
+                <!-- Curated Presets from Open Liberty -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
+                        Curated Presets (Open Liberty REST)
+                    </div>
+                    <div class="preset-chip-list" id="presets-list">
+                        <!-- Dynamically populated from /api/raymarch/presets -->
+                    </div>
+                </div>
+
+                <!-- Fractal Geometry & Formulation -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                        Fractal Signed Distance Field
+                    </div>
+
+                    <!-- Fractal Model -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>SDF Formulation</span>
+                        </div>
+                        <select id="fractal-type">
+                            <option value="mandelbulb">Mandelbulb 3D (Spherical Coordinate Power)</option>
+                            <option value="julia3d">Quaternion Julia 4D Hyperplane Slice</option>
+                            <option value="menger">Menger Sponge IFS (Spatial Folding)</option>
+                            <option value="mandelbox">Mandelbox (Box &amp; Sphere Inversion)</option>
+                            <option value="gyroid">Infinite Gyroid TPMS Minimal Surface</option>
+                            <option value="apollonian">Apollonian Kissing Spheres Gasket</option>
+                        </select>
+                    </div>
+
+                    <!-- Power / Order -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Fractal Power / Scale</span>
+                            <span class="control-val" id="val-power">8.0</span>
+                        </div>
+                        <input type="range" id="param-power" min="2.0" max="16.0" value="8.0" step="0.5">
+                    </div>
+
+                    <!-- Max Iterations -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Recursion / Iterations</span>
+                            <span class="control-val" id="val-iterations">16</span>
+                        </div>
+                        <input type="range" id="param-iterations" min="4" max="32" value="16" step="1">
+                    </div>
+                </div>
+
+                <!-- Raymarching Ray Tracer Parameters -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                        Sphere Tracing &amp; Quality
+                    </div>
+
+                    <!-- Ray Steps -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Max Raymarch Steps</span>
+                            <span class="control-val" id="val-steps">120</span>
+                        </div>
+                        <input type="range" id="param-steps" min="40" max="180" value="120" step="10">
+                    </div>
+
+                    <!-- Step Relaxation -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Step Step Relaxation (Overshoot Guard)</span>
+                            <span class="control-val" id="val-step-relax">0.90</span>
+                        </div>
+                        <input type="range" id="param-step-relax" min="0.50" max="1.00" value="0.90" step="0.05">
+                    </div>
+
+                    <!-- Surface Distance Epsilon -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Surface Hit Threshold (ε)</span>
+                            <span class="control-val" id="val-surf-dist">0.0015</span>
+                        </div>
+                        <input type="range" id="param-surf-dist" min="0.0005" max="0.0050" value="0.0015" step="0.0002">
+                    </div>
+                </div>
+
+                <!-- Lighting, Shadows, Ambient Occlusion & Color -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                        Lighting &amp; Material Palettes
+                    </div>
+
+                    <!-- Palette -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Color Palette Gradient</span>
+                        </div>
+                        <select id="palette-select">
+                            <option value="cyberpunk">Cyberpunk Neon</option>
+                            <option value="bioluminescent">Bioluminescent Emerald &amp; Teal</option>
+                            <option value="solar">Solar Flare Corona</option>
+                            <option value="opal">Quantum Opal Iridescence</option>
+                            <option value="magma">Molten Magma Core</option>
+                            <option value="amethyst">Amethyst Crystal Geode</option>
+                            <option value="carbon">IBM Carbon Technology</option>
+                            <option value="white">Pure White Architectural Ceramic</option>
+                        </select>
+                    </div>
+
+                    <!-- Ambient Occlusion -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Ambient Occlusion (AO)</span>
+                            <span class="control-val" id="val-ao">1.00</span>
+                        </div>
+                        <input type="range" id="param-ao" min="0.0" max="2.0" value="1.0" step="0.1">
+                    </div>
+
+                    <!-- Volumetric Glow -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Volumetric Orbit Glow</span>
+                            <span class="control-val" id="val-glow">0.35</span>
+                        </div>
+                        <input type="range" id="param-glow" min="0.0" max="1.0" value="0.35" step="0.05">
+                    </div>
+
+                    <!-- Soft Shadow Factor -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Shadow Softness</span>
+                            <span class="control-val" id="val-shadow">16.0</span>
+                        </div>
+                        <input type="range" id="param-shadow" min="4.0" max="32.0" value="16.0" step="2.0">
+                    </div>
+                </div>
+
+                <!-- Cross-Section Slicing Plane -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line></svg>
+                        Cross-Section Slicing
+                    </div>
+
+                    <div class="control-group">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px;">
+                            <input type="checkbox" id="slice-enable">
+                            <span>Enable Planar Cross-Section Cut</span>
+                        </label>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Cutting Plane Axis</span>
+                        </div>
+                        <select id="slice-axis">
+                            <option value="y">Y-Axis (Horizontal Cut)</option>
+                            <option value="x">X-Axis (Sagittal Cut)</option>
+                            <option value="z">Z-Axis (Coronal Cut)</option>
+                            <option value="diag">Diagonal (45&deg; Cut)</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Plane Offset</span>
+                            <span class="control-val" id="val-slice-offset">0.00</span>
+                        </div>
+                        <input type="range" id="slice-offset" min="-1.5" max="1.5" value="0.0" step="0.05">
+                    </div>
+                </div>
+
+                <!-- Actions & Export -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Playback &amp; Snapshots
+                    </div>
+
+                    <div class="btn-grid">
+                        <button id="btn-play-pause" class="btn btn-primary" type="button">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                            Pause
+                        </button>
+                        <button id="btn-reset-camera" class="btn btn-secondary" type="button">
+                            Reset Camera
+                        </button>
+                    </div>
+
+                    <button id="btn-snapshot" class="btn btn-secondary btn-full" style="margin-top: 8px;" type="button">
+                        High-Res PNG Snapshot
+                    </button>
+                </div>
+
+            </div>
+
+            <div class="sidebar-footer">
+                Built with Jakarta EE 10 on Open Liberty
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- Scripts -->
+    <script src="js/raymarch-engine.js"></script>
+    <script src="js/raymarch-app.js"></script>
+</body>
+</html>

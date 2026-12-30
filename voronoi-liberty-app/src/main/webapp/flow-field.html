@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vector Flow Fields &amp; Particle Swarms | Liberty on Liberty</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="studio-body">
+
+    <!-- Header Navigation -->
+    <header class="app-header">
+        <div class="brand-section">
+            <a href="index.html" class="portal-back-btn" title="Back to Liberty on Liberty Portal">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Liberty on Liberty</span>
+            </a>
+            <div class="header-divider">/</div>
+            <div class="brand-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 12h20"></path>
+                    <path d="M17 7l5 5-5 5"></path>
+                    <path d="M2 6h12"></path>
+                    <path d="M10 18H2"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="brand-title">Vector Flow Fields &amp; Swarms</h1>
+                <div class="brand-subtitle">Simplex Curl Noise &amp; Kinematic Trajectory Tracing &bull; Open Liberty</div>
+            </div>
+        </div>
+
+        <div class="header-status">
+            <span id="server-badge" class="status-badge offline">Checking...</span>
+            <span id="server-info-text" class="server-info">Connecting to Open Liberty...</span>
+        </div>
+    </header>
+
+    <!-- Main Studio Viewport & Sidebar -->
+    <main class="app-main">
+
+        <!-- Canvas Simulation Viewport -->
+        <div class="canvas-container" id="canvas-container">
+            <canvas id="flow-canvas"></canvas>
+
+            <div class="canvas-hint">
+                <strong>Force Cursor:</strong> Click and drag to interact with swarm using gravity attraction, magnetic repulsion, or vortex swirl
+            </div>
+
+            <!-- On-Canvas HUD Telemetry -->
+            <div class="canvas-hud">
+                <div class="hud-item">
+                    <span class="hud-label">Particle Swarm</span>
+                    <span class="hud-val" id="hud-particles">8000 units</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">Vector Field</span>
+                    <span class="hud-val" id="hud-field-type">CURL NOISE</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">Divergence</span>
+                    <span class="hud-val">∇ · v = 0</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">Performance</span>
+                    <span class="hud-val" id="stat-fps">60 fps</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Control Panel -->
+        <aside class="app-sidebar">
+            <div class="sidebar-content">
+
+                <!-- Preset Selection -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
+                        Curated Presets
+                    </div>
+                    <select id="preset-select">
+                        <option value="">-- Choose Flow Field Preset --</option>
+                    </select>
+                </div>
+
+                <!-- Swarm & Kinematics Parameters -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                        Swarm &amp; Vector Field
+                    </div>
+
+                    <!-- Particle Count -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Particle Count</span>
+                            <span class="control-val" id="particle-count-val">8000</span>
+                        </div>
+                        <input type="range" id="particle-count" min="1000" max="25000" value="8000" step="500">
+                    </div>
+
+                    <!-- Field Type -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Field Formulation</span>
+                        </div>
+                        <select id="field-type-select">
+                            <option value="curl">Simplex Curl Noise (Incompressible ∇ × ψ)</option>
+                            <option value="perlin">Standard Perlin Noise Streamlines</option>
+                            <option value="attractors">N-Body Gravitational Orbital Wells</option>
+                            <option value="dipole">Magnetic Dipole Force Field</option>
+                            <option value="clifford">Clifford Chaotic Strange Attractor</option>
+                        </select>
+                    </div>
+
+                    <!-- Noise Scale -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Spatial Noise Scale</span>
+                            <span class="control-val" id="noise-scale-val">0.0030</span>
+                        </div>
+                        <input type="range" id="noise-scale" min="0.0005" max="0.0100" value="0.0030" step="0.0002">
+                    </div>
+
+                    <!-- Field Strength -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Acceleration Force</span>
+                            <span class="control-val" id="field-strength-val">1.8</span>
+                        </div>
+                        <input type="range" id="field-strength" min="0.5" max="5.0" value="1.8" step="0.1">
+                    </div>
+
+                    <!-- Trail Persistence -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Trail Persistence / Fade</span>
+                            <span class="control-val" id="trail-persist-val">0.08</span>
+                        </div>
+                        <input type="range" id="trail-persist" min="0.01" max="0.30" value="0.08" step="0.01">
+                    </div>
+                </div>
+
+                <!-- Color Palette & Visualization -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a7 7 0 0 0-7 7c0 3 2 5 2 7a3 3 0 0 0 6 0c0-2 2-4 2-7a7 7 0 0 0-3-7z"></path></svg>
+                        Color Studio &amp; Mapping
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Streamline Color Mapping</span>
+                        </div>
+                        <select id="color-mode-select">
+                            <option value="speed">Velocity / Kinetic Speed Gradient</option>
+                            <option value="direction">Heading / Flow Angle Direction</option>
+                            <option value="age">Particle Age / Lifecycle Decay</option>
+                            <option value="palette">Sequential Palette Assignment</option>
+                        </select>
+                    </div>
+
+                    <!-- Visual Palette Grid -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Color Palette</span>
+                            <span class="control-val" id="active-palette-name">Deep Space Nebula</span>
+                        </div>
+                        <div class="palette-swatch-list" id="palette-swatch-list">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Custom Palette Picker Row -->
+                    <div class="control-group" id="custom-palette-group" style="display: none;">
+                        <div class="control-header">
+                            <span>Custom Palette (5 Colors)</span>
+                            <button id="btn-random-custom-colors" class="btn btn-secondary btn-sm" type="button">Randomize</button>
+                        </div>
+                        <div class="custom-colors-row">
+                            <input type="color" class="custom-color-picker" id="custom-color-1" value="#0f62fe" title="Color 1">
+                            <input type="color" class="custom-color-picker" id="custom-color-2" value="#8a3ffc" title="Color 2">
+                            <input type="color" class="custom-color-picker" id="custom-color-3" value="#ee538b" title="Color 3">
+                            <input type="color" class="custom-color-picker" id="custom-color-4" value="#009d9a" title="Color 4">
+                            <input type="color" class="custom-color-picker" id="custom-color-5" value="#f1c40f" title="Color 5">
+                        </div>
+                    </div>
+
+                    <button id="btn-white-mode" class="btn btn-secondary btn-sm btn-full" type="button" style="margin-top: 4px;">
+                        Pure White Architecture Mode
+                    </button>
+                </div>
+
+                <!-- Cursor Force Field Interactions -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        Cursor Force Field
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Mouse Interaction Mode</span>
+                        </div>
+                        <select id="mouse-mode-select">
+                            <option value="attract">Gravitational Pull (Centripetal Vortex)</option>
+                            <option value="repel">Magnetic Repulsion (Scatter Push)</option>
+                            <option value="vortex">Angular Swirl (Torque Injection)</option>
+                            <option value="none">Passive (Observe Only)</option>
+                        </select>
+                    </div>
+
+                    <button id="btn-reset-swarm" class="btn btn-secondary btn-sm btn-full" type="button" style="margin-top: 6px;">
+                        Respawn &amp; Disperse Particles
+                    </button>
+                </div>
+
+                <!-- Transport & Export Controls -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Transport &amp; Export
+                    </div>
+
+                    <div class="btn-grid">
+                        <button id="btn-play-pause" class="btn btn-primary" type="button">
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M5.5 3.5A1.5 1.5 0 0 1 7 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5zm5 0A1.5 1.5 0 0 1 12 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5z"/></svg>
+                            Pause
+                        </button>
+                        <button id="btn-export-png" class="btn btn-secondary" type="button">
+                            Export PNG
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="sidebar-footer">
+                Built with Jakarta EE 10 on Open Liberty
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- Scripts -->
+    <script src="js/flow-engine.js"></script>
+    <script src="js/flow-app.js"></script>
+</body>
+</html>

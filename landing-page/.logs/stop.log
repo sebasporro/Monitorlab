@@ -1,0 +1,20 @@
+Thu Dec 17 14:30:23 -03 2026 stop: /Users/sebasporro/Bob_demo_builder/landing-page/../demo-001-liberty-monitor/scripts/stop-demo.sh
+== Monitor (Quarkus) ==
+stopped pid 15269
+== Liberty (monitor-demo) ==
+
+Stopping server monitor-demo.
+Server monitor-demo stopped.
+stopped
+== Liberty (monitor-demo-2) ==
+
+Stopping server monitor-demo-2.
+Server monitor-demo-2 stopped.
+stopped
+
+Remaining demo ports:
+  8080 free
+  9081 free
+  9082 free
+  9444 free
+  9445 free

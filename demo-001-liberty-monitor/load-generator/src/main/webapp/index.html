@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liberty Load Generator</title>
+  <style>
+    :root { --bg:#f4f4f4; --card:#fff; --text:#161616; --muted:#525252; --line:#e0e0e0; --accent:#0f62fe; --hot:#da1e28; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:"IBM Plex Sans",-apple-system,"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--text); }
+    header { background:#161616; color:#fff; padding:16px 32px; font-size:18px; }
+    main { max-width:760px; margin:32px auto; padding:0 16px; }
+    .card { background:var(--card); border:1px solid var(--line); padding:24px; margin-bottom:16px; }
+    h2 { margin:0 0 4px; font-size:16px; font-weight:600; }
+    p.hint { margin:0 0 16px; color:var(--muted); font-size:14px; }
+    .row { display:flex; align-items:center; gap:16px; }
+    input[type=range] { flex:1; accent-color:var(--accent); height:32px; }
+    output { min-width:96px; text-align:right; font-size:24px; font-variant-numeric:tabular-nums; }
+    .meta { margin-top:8px; color:var(--muted); font-size:13px; }
+    button { background:var(--accent); color:#fff; border:0; padding:12px 24px; font-size:14px; cursor:pointer; }
+    button.secondary { background:#393939; }
+    button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    #status { margin-left:16px; font-size:14px; color:var(--muted); }
+    #status.error { color:var(--hot); }
+  </style>
+</head>
+<body>
+  <header>Liberty Load Generator</header>
+  <main>
+    <section class="card">
+      <h2><label for="cpu">CPU load</label></h2>
+      <p class="hint">Busy-loop work on every core of the Liberty JVM. 100% saturates the machine.</p>
+      <div class="row">
+        <input type="range" id="cpu" min="0" max="100" step="5" value="0">
+        <output id="cpuOut" for="cpu">0 %</output>
+      </div>
+      <div class="meta" id="cpuMeta"></div>
+    </section>
+
+    <section class="card">
+      <h2><label for="mem">Memory load</label></h2>
+      <p class="hint">Live data held on the Liberty heap. The maximum is 90% of the configured heap.</p>
+      <div class="row">
+        <input type="range" id="mem" min="0" max="1024" step="16" value="0">
+        <output id="memOut" for="mem">0 MB</output>
+      </div>
+      <div class="meta" id="memMeta"></div>
+    </section>
+
+    <button id="reset" class="secondary" type="button">Reset to zero</button>
+    <span id="status" role="status" aria-live="polite"></span>
+  </main>
+
+<script>
+(function () {
+  var api = 'api/load';
+  var cpu = document.getElementById('cpu'), mem = document.getElementById('mem');
+  var cpuOut = document.getElementById('cpuOut'), memOut = document.getElementById('memOut');
+  var cpuMeta = document.getElementById('cpuMeta'), memMeta = document.getElementById('memMeta');
+  var status = document.getElementById('status');
+  var dragging = false, timer = null;
+
+  function say(text, isError) { status.textContent = text; status.className = isError ? 'error' : ''; }
+
+  function render(s) {
+    mem.max = s.maxMemoryMb;
+    if (!dragging) { cpu.value = s.cpuPercent; mem.value = s.memoryMb; }
+    cpuOut.textContent = cpu.value + ' %';
+    memOut.textContent = mem.value + ' MB';
+    cpuMeta.textContent = 'Active: ' + s.cpuPercent + '% across ' + s.workers + ' worker threads';
+    memMeta.textContent = 'Held: ' + s.memoryMb + ' MB. Heap in use: ' + s.heapUsedMb + ' of ' + s.heapMaxMb + ' MB.'
+      + (s.note ? ' ' + s.note : '');
+    if (s.note) { say(s.note, true); }
+  }
+
+  function call(method, url) {
+    return fetch(url, { method: method }).then(function (r) {
+      return r.json().then(function (b) { if (!r.ok) { throw new Error(b.error || r.statusText); } return b; });
+    });
+  }
+
+  function refresh() { call('GET', api).then(render).catch(function (e) { say('Cannot reach server: ' + e.message, true); }); }
+
+  function apply() {
+    say('Applying…');
+    call('POST', api + '?cpu=' + cpu.value + '&memoryMb=' + mem.value)
+      .then(function (s) { say('Applied'); render(s); })
+      .catch(function (e) { say(e.message, true); });
+  }
+
+  function onInput() {
+    dragging = true;
+    cpuOut.textContent = cpu.value + ' %';
+    memOut.textContent = mem.value + ' MB';
+    clearTimeout(timer);
+    timer = setTimeout(function () { dragging = false; apply(); }, 300);
+  }
+
+  cpu.addEventListener('input', onInput);
+  mem.addEventListener('input', onInput);
+  document.getElementById('reset').addEventListener('click', function () {
+    call('POST', api + '/reset').then(function (s) { say('Reset'); render(s); }).catch(function (e) { say(e.message, true); });
+  });
+
+  refresh();
+  setInterval(refresh, 3000);
+})();
+</script>
+</body>
+</html>

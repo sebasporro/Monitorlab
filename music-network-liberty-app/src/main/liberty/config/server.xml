@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<server description="MusicBrainz Network Explorer on Open Liberty">
+    <!-- Feature Manager: Jakarta EE 10 Web Profile features for high performance REST & static assets -->
+    <featureManager>
+        <feature>restfulWS-3.1</feature>
+        <feature>jsonb-3.0</feature>
+        <feature>jsonp-2.1</feature>
+        <feature>cdi-4.0</feature>
+        <feature>servlet-6.0</feature>
+        <feature>mpHealth-4.0</feature>
+    </featureManager>
+
+    <!-- Ports and HTTP Configuration -->
+    <variable name="default.http.port" defaultValue="9080"/>
+    <variable name="default.https.port" defaultValue="9443"/>
+    
+    <httpEndpoint id="defaultHttpEndpoint"
+                  host="*"
+                  httpPort="${default.http.port}"
+                  httpsPort="${default.https.port}" />
+
+    <!-- Application Deployment -->
+    <webApplication id="music-network-app"
+                    name="music-network-app"
+                    location="music-network-app.war"
+                    contextRoot="/" />
+
+    <!-- Logging configuration -->
+    <logging consoleLogLevel="INFO"
+             traceSpecification="*=info"
+             maxFiles="2"
+             maxFileSize="20" />
+</server>

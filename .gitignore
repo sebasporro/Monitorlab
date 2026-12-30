@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+
+# Secrets / credentials
+.env
+.env.*
+!.env.example
+.bob/mcp.json
+*.p12
+*.jks
+*.pem
+*.key
+**/.certs/
+
+# Liberty runtime & build artifacts
+**/liberty/.runtime/
+**/node_modules/
+**/dist/
+**/target/

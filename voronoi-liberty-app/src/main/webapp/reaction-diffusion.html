@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reaction-Diffusion (Gray-Scott) | Liberty on Liberty</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="studio-body">
+
+    <!-- Header Navigation -->
+    <header class="app-header">
+        <div class="brand-section">
+            <a href="index.html" class="portal-back-btn" title="Back to Liberty on Liberty Portal">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Liberty on Liberty</span>
+            </a>
+            <div class="header-divider">/</div>
+            <div class="brand-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M8 12a4 4 0 0 1 8 0"></path>
+                    <path d="M12 8v8"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="brand-title">Reaction-Diffusion (Gray-Scott)</h1>
+                <div class="brand-subtitle">Turing Morphogenesis &amp; Chemical Labyrinth Simulation &bull; Open Liberty</div>
+            </div>
+        </div>
+
+        <div class="header-status">
+            <span id="server-badge" class="status-badge offline">Checking...</span>
+            <span id="server-info-text" class="server-info">Connecting to Open Liberty...</span>
+        </div>
+    </header>
+
+    <!-- Main Studio Viewport & Sidebar -->
+    <main class="app-main">
+
+        <!-- Canvas Simulation Viewport -->
+        <div class="canvas-container" id="canvas-container">
+            <canvas id="rd-canvas"></canvas>
+
+            <div class="canvas-hint">
+                <strong>Chemical Dropper:</strong> Click and drag on canvas to paint chemical concentrate V &bull; Erase with U
+            </div>
+
+            <!-- On-Canvas HUD Telemetry -->
+            <div class="canvas-hud">
+                <div class="hud-item">
+                    <span class="hud-label">Feed Rate (F)</span>
+                    <span class="hud-val" id="hud-feed">0.0290</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">Kill Rate (k)</span>
+                    <span class="hud-val" id="hud-kill">0.0570</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">Sub-steps</span>
+                    <span class="hud-val" id="hud-steps">12 steps</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">Performance</span>
+                    <span class="hud-val" id="stat-fps">60 fps</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Control Panel -->
+        <aside class="app-sidebar">
+            <div class="sidebar-content">
+
+                <!-- Preset Selection -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
+                        Morphogenetic Presets
+                    </div>
+                    <select id="preset-select">
+                        <option value="">-- Choose Morphogenetic Preset --</option>
+                    </select>
+                </div>
+
+                <!-- Chemical Injection Brush -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+                        Chemical Dropper / Brush
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Injected Substance</span>
+                        </div>
+                        <select id="brush-chem-select">
+                            <option value="V">Chemical V (Activator Concentrate)</option>
+                            <option value="U">Chemical U (Inhibitor / Eraser)</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Dropper Brush Size</span>
+                            <span class="control-val" id="brush-size-val">12px</span>
+                        </div>
+                        <input type="range" id="brush-size" min="4" max="40" value="12" step="1">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Dropper Tip Shape</span>
+                        </div>
+                        <select id="brush-shape-select">
+                            <option value="circle">Smooth Circular Droplet</option>
+                            <option value="square">Square Grid Cell</option>
+                            <option value="ring">Concentric Ring Perturbation</option>
+                            <option value="spray">Organic Noise Spray</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Morphogenesis PDE Parameters -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                        Gray-Scott PDE Parameters
+                    </div>
+
+                    <!-- Feed Rate (F) -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Feed Rate (F)</span>
+                            <span class="control-val" id="feed-val">0.0290</span>
+                        </div>
+                        <input type="range" id="feed-rate" min="0.010" max="0.085" value="0.029" step="0.001">
+                    </div>
+
+                    <!-- Kill Rate (k) -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Kill Rate (k)</span>
+                            <span class="control-val" id="kill-val">0.0570</span>
+                        </div>
+                        <input type="range" id="kill-rate" min="0.040" max="0.070" value="0.057" step="0.001">
+                    </div>
+
+                    <!-- Simulation Sub-steps -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Sub-steps per Frame</span>
+                            <span class="control-val" id="iter-val">12x</span>
+                        </div>
+                        <input type="range" id="iterations-speed" min="2" max="28" value="12" step="2">
+                    </div>
+                </div>
+
+                <!-- Color Palette & Visualization -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a7 7 0 0 0-7 7c0 3 2 5 2 7a3 3 0 0 0 6 0c0-2 2-4 2-7a7 7 0 0 0-3-7z"></path></svg>
+                        Shading &amp; Color Studio
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Render Shading Mode</span>
+                        </div>
+                        <select id="render-mode-select">
+                            <option value="emboss">3D Organic Emboss (Normal Mapping)</option>
+                            <option value="color">2D Smooth Fluid Gradient</option>
+                            <option value="contours">Topographic Iso-Contours</option>
+                        </select>
+                    </div>
+
+                    <!-- Visual Palette Grid -->
+                    <div class="control-group">
+                        <div class="control-header">
+                            <span>Color Palette</span>
+                            <span class="control-val" id="active-palette-name">Bioluminescent Emerald</span>
+                        </div>
+                        <div class="palette-swatch-list" id="palette-swatch-list">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Custom Palette Picker Row -->
+                    <div class="control-group" id="custom-palette-group" style="display: none;">
+                        <div class="control-header">
+                            <span>Custom Gradient (5 Stops)</span>
+                            <button id="btn-random-custom-colors" class="btn btn-secondary btn-sm" type="button">Randomize</button>
+                        </div>
+                        <div class="custom-colors-row">
+                            <input type="color" class="custom-color-picker" id="custom-color-1" value="#0f62fe" title="Color 1">
+                            <input type="color" class="custom-color-picker" id="custom-color-2" value="#8a3ffc" title="Color 2">
+                            <input type="color" class="custom-color-picker" id="custom-color-3" value="#ee538b" title="Color 3">
+                            <input type="color" class="custom-color-picker" id="custom-color-4" value="#009d9a" title="Color 4">
+                            <input type="color" class="custom-color-picker" id="custom-color-5" value="#f1c40f" title="Color 5">
+                        </div>
+                    </div>
+
+                    <button id="btn-white-mode" class="btn btn-secondary btn-sm btn-full" type="button" style="margin-top: 4px;">
+                        Pure White Architecture Mode
+                    </button>
+                </div>
+
+                <!-- Chemical Seeding & Injection Tools -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+                        Chemical Seeding Patterns
+                    </div>
+
+                    <div class="btn-grid">
+                        <button id="btn-seed-center" class="btn btn-secondary btn-sm" type="button">
+                            Central Drop
+                        </button>
+                        <button id="btn-seed-drops" class="btn btn-secondary btn-sm" type="button">
+                            Multi-Colonies
+                        </button>
+                        <button id="btn-seed-ring" class="btn btn-secondary btn-sm" type="button">
+                            Turing Ring
+                        </button>
+                        <button id="btn-seed-cross" class="btn btn-secondary btn-sm" type="button">
+                            Matrix Cross
+                        </button>
+                    </div>
+
+                    <div class="btn-grid" style="margin-top: 6px;">
+                        <button id="btn-seed-noise" class="btn btn-secondary btn-sm" type="button">
+                            Salt &amp; Pepper
+                        </button>
+                        <button id="btn-clear" class="btn btn-secondary btn-sm" type="button">
+                            Clear Medium
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Simulation Transport Controls -->
+                <div class="control-section">
+                    <div class="section-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        Transport &amp; Export
+                    </div>
+
+                    <div class="btn-grid">
+                        <button id="btn-play-pause" class="btn btn-primary" type="button">
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M5.5 3.5A1.5 1.5 0 0 1 7 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5zm5 0A1.5 1.5 0 0 1 12 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5z"/></svg>
+                            Pause
+                        </button>
+                        <button id="btn-step" class="btn btn-secondary" type="button">
+                            Step Frame
+                        </button>
+                    </div>
+
+                    <button id="btn-export-png" class="btn btn-secondary btn-full" type="button" style="margin-top: 8px;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Export High-Res PNG
+                    </button>
+                </div>
+
+            </div>
+
+            <div class="sidebar-footer">
+                Built with Jakarta EE 10 on Open Liberty
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- Scripts -->
+    <script src="js/rd-engine.js"></script>
+    <script src="js/rd-app.js"></script>
+</body>
+</html>
